@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECOURS 77</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#243247}
+header{background:#17365d;color:white;padding:25px 18px;text-align:center}
+header h1{margin:0;font-size:30px;letter-spacing:2px}
+header p{margin:8px 0 0}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 9px #00000012}
+h2{font-size:19px;margin-top:0;color:#17365d}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.team{padding:10px;border:1px solid #ddd;border-radius:7px;display:flex;gap:8px;align-items:center}
+.team input{width:17px;height:17px}
+input[type=text]{width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;font-size:16px;margin:8px 0}
+button{border:0;border-radius:7px;padding:12px 17px;font-size:15px;cursor:pointer;margin:4px}
+.primary{background:#17365d;color:white}
+.secondary{background:#e5eaf1;color:#243247}
+.danger{background:#b83232;color:white}
+.result{padding:12px;margin:8px 0;border-radius:7px;background:#f5f6f8}
+.blue{border-left:6px solid #2475c7}
+.red{border-left:6px solid #d83b3b}
+.green{border-left:6px solid #299b58}
+.small{font-size:13px;color:#687587}
+.address{padding:12px;border-bottom:1px solid #ddd}
+footer{text-align:center;color:#718096;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>SECOURS 77</h1>
+<p>Moyens médicaux et paramédicaux</p>
+<p>Seine-et-Marne</p>
+</header>
+
+<main>
+<section class="card">
+<h2>1. Équipes médicales disponibles</h2>
+<p class="small">Sélectionner les moyens disponibles. La sélection sera conservée pour les recherches successives.</p>
+<div id="teams" class="teams"></div>
+</section>
+
+<section class="card">
+<h2>2. Adresse d'intervention</h2>
+<input id="address" type="text" placeholder="Saisir l'adresse de l'intervention">
+<button class="primary" onclick="addAddress()">Ajouter l'adresse</button>
+<button class="secondary" onclick="clearAddress()">Tout effacer</button>
+<div id="addresses"></div>
+</section>
+
+<section class="card">
+<h2>3. Classement des équipes</h2>
+<p class="small">Les calculs réels de temps et de distance seront activés après connexion sécurisée au service de calcul routier.</p>
+<div id="results">
+<p>Aucune recherche effectuée.</p>
+</div>
+</section>
+
+<section class="card">
+<h2>4. Administration des équipes</h2>
+<p class="small">Maquette de gestion. Les nouvelles équipes ne sont pas encore sauvegardées dans la base de données.</p>
+<input id="newName" type="text" placeholder="Nom de la nouvelle équipe">
+<select id="newType" style="padding:12px;width:100%;border-radius:7px">
+<option value="SMUR">SMUR</option>
+<option value="VLI">VLI</option>
+<option value="VLM">VLM</option>
+<option value="VLINFC">VLINFC</option>
+</select>
+<button class="primary" onclick="addTeam()">Ajouter une équipe</button>
+</section>
+</main>
+
+<footer>
+SECOURS 77 – Projet personnel – Version prototype
+<br>Résultats simulés non disponibles – Ne pas utiliser pour une décision opérationnelle.
+</footer>
+
+<script>
+let teams=[
+{name:"SMUR MELUN",type:"SMUR"},
+{name:"SMUR À COMPLÉTER",type:"SMUR"},
+{name:"VLI MOISSY-CRAMAYEL",type:"VLI"},
+{name:"VLI PONTAULT",type:"VLI"},
+{name:"VLI TOURNAN",type:"VLI"},
+{name:"VLI NANGIS",type:"VLI"},
+{name:"VLI LA FERTÉ-SOUS-JOUARRE",type:"VLI"},
+{name:"VLI DAMMARTIN-EN-GOËLE",type:"VLI"},
+{name:"VLI LA CHAPELLE-LA-REINE",type:"VLI"},
+{name:"VLM MOISSY-CRAMAYEL",type:"VLM"},
+{name:"VLINFC MELUN",type:"VLINFC"},
+{name:"VLINFC CLAYE-SOUILLY",type:"VLINFC"},
+{name:"VLINFC FONTENAY-TRÉSIGNY",type:"VLINFC"},
+{name:"VLINFC ROZAY-EN-BRIE",type:"VLINFC"},
+{name:"VLINFC SAINT-FARGEAU",type:"VLINFC"},
+{name:"VLINFC CHAMPAGNE-SUR-SEINE",type:"VLINFC"},
+{name:"VLINFC VAUX-LE-PÉNIL",type:"VLINFC"}
+];
+let addresses=[];
+
+function renderTeams(){
+const box=document.getElementById("teams");
+box.innerHTML="";
+teams.forEach((t,i)=>{
+let color=t.type==="SMUR"?"#2475c7":t.type==="VLINFC"?"#299b58":"#d83b3b";
+box.innerHTML+=`<label class="team">
+<input type="checkbox" class="available" value="${i}">
+<span style="color:${color};font-weight:bold">${t.name}</span>
+</label>`;
+});
+}
+
+function addAddress(){
+let input=document.getElementById("address");
+let value=input.value.trim();
+if(!value){alert("Saisir une adresse.");return;}
+addresses.push(value);
+input.value="";
+renderAddresses();
+document.getElementById("results").innerHTML=
+"<p>Adresse enregistrée. Les calculs routiers seront disponibles après connexion de l'API.</p>";
+}
+
+function renderAddresses(){
+document.getElementById("addresses").innerHTML=addresses.map((a,i)=>
+`<div class="address"><strong>Adresse ${i+1}</strong><br>${escapeHTML(a)}</div>`
+).join("");
+}
+
+function clearAddress(){
+addresses=[];
+document.getElementById("address").value="";
+renderAddresses();
+document.getElementById("results").innerHTML="<p>Aucune recherche effectuée.</p>";
+}
+
+function addTeam(){
+let name=document.getElementById("newName").value.trim();
+let type=document.getElementById("newType").value;
+if(!name){alert("Indiquer le nom de l'équipe.");return;}
+teams.push({name:name.toUpperCase(),type});
+document.getElementById("newName").value="";
+renderTeams();
+alert("Équipe ajoutée à cette maquette.");
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+renderTeams();
+</script>
+</body>
+</html>
