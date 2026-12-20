@@ -14,24 +14,26 @@ header p{margin:8px 0 0}
 main{max-width:900px;margin:22px auto;padding:0 14px}
 .card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 9px #00000012}
 h2{font-size:19px;margin-top:0;color:#17365d}
-.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
-.team{padding:10px;border:1px solid #ddd;border-radius:7px;display:flex;gap:8px;align-items:center}
-.team input{width:17px;height:17px}
+h3{font-size:16px;margin:18px 0 9px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.team{padding:11px;border:1px solid #ddd;border-radius:7px;display:flex;gap:9px;align-items:center}
+.team input{width:18px;height:18px}
 input[type=text]{width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;font-size:16px;margin:8px 0}
 button{border:0;border-radius:7px;padding:12px 17px;font-size:15px;cursor:pointer;margin:4px}
 .primary{background:#17365d;color:white}
 .secondary{background:#e5eaf1;color:#243247}
-.danger{background:#b83232;color:white}
-.result{padding:12px;margin:8px 0;border-radius:7px;background:#f5f6f8}
-.blue{border-left:6px solid #2475c7}
-.red{border-left:6px solid #d83b3b}
-.green{border-left:6px solid #299b58}
 .small{font-size:13px;color:#687587}
-.address{padding:12px;border-bottom:1px solid #ddd}
+.result{padding:12px;margin:8px 0;border-radius:7px;background:#f5f6f8}
+.blue{border-left:5px solid #2475c7}
+.red{border-left:5px solid #d83b3b}
+.green{border-left:5px solid #299b58}
 footer{text-align:center;color:#718096;padding:20px;font-size:12px}
+#status{padding:10px;background:#eef3f8;border-radius:7px;font-size:13px}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SECOURS 77</h1>
 <p>Moyens médicaux et paramédicaux</p>
@@ -39,131 +41,190 @@ footer{text-align:center;color:#718096;padding:20px;font-size:12px}
 </header>
 
 <main>
+
 <section class="card">
-<h2>1. Équipes médicales disponibles</h2>
-<p class="small">Sélectionner les moyens disponibles. La sélection sera conservée pour les recherches successives.</p>
-<div id="teams" class="teams"></div>
+<h2>1. Équipes disponibles</h2>
+<p class="small">Sélectionner les moyens disponibles pour votre recherche.</p>
+<div id="status">Connexion à la base de données...</div>
+<div id="teams"></div>
 </section>
 
 <section class="card">
 <h2>2. Adresse d'intervention</h2>
 <input id="address" type="text" placeholder="Saisir l'adresse de l'intervention">
-<button class="primary" onclick="addAddress()">Ajouter l'adresse</button>
-<button class="secondary" onclick="clearAddress()">Tout effacer</button>
-<div id="addresses"></div>
+<button class="primary" onclick="searchTeams()">Rechercher</button>
+<button class="secondary" onclick="clearSearch()">Effacer</button>
 </section>
 
 <section class="card">
-<h2>3. Classement des équipes</h2>
-<p class="small">Les calculs réels de temps et de distance seront activés après connexion sécurisée au service de calcul routier.</p>
-<div id="results">
-<p>Aucune recherche effectuée.</p>
-</div>
+<h2>3. Moyens sélectionnés</h2>
+<div id="results">Aucune recherche effectuée.</div>
 </section>
 
-<section class="card">
-<h2>4. Administration des équipes</h2>
-<p class="small">Maquette de gestion. Les nouvelles équipes ne sont pas encore sauvegardées dans la base de données.</p>
-<input id="newName" type="text" placeholder="Nom de la nouvelle équipe">
-<select id="newType" style="padding:12px;width:100%;border-radius:7px">
-<option value="SMUR">SMUR</option>
-<option value="VLI">VLI</option>
-<option value="VLM">VLM</option>
-<option value="VLINFC">VLINFC</option>
-</select>
-<button class="primary" onclick="addTeam()">Ajouter une équipe</button>
-</section>
 </main>
 
 <footer>
-SECOURS 77 – Projet personnel – Version prototype
-<br>Résultats simulés non disponibles – Ne pas utiliser pour une décision opérationnelle.
+SECOURS 77 – Seine-et-Marne
+<br>Version en développement – Ne pas utiliser pour une décision opérationnelle.
+<br><br>
+<button class="secondary" onclick="adminLogin()">Administration</button>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL = "https://lgvdythyunpuaxafgphf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wIyWKiYNsoni6a4YhBGc9w_sBCB3rxK  ";
 
-let teams=[
-{name:"SMUR MELUN",type:"SMUR"},
-{name:"SMUR BRIE-COMTE-ROBERT",type:"SMUR"},
-{name:"SMUR COULOMMIERS",type:"SMUR"},
-{name:"SMUR JOSSIGNY",type:"SMUR"},
-{name:"SMUR MEAUX",type:"SMUR"},
-{name:"SMUR FONTAINEBLEAU",type:"SMUR"},
-{name:"SMUR MONTEREAU",type:"SMUR"},
-{name:"SMUR NEMOURS",type:"SMUR"},
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
-{name:"VLI MOISSY-CRAMAYEL",type:"VLI"},
-{name:"VLI PONTAULT",type:"VLI"},
-{name:"VLI TOURNAN",type:"VLI"},
-{name:"VLI NANGIS",type:"VLI"},
-{name:"VLI LA FERTÉ-SOUS-JOUARRE",type:"VLI"},
-{name:"VLI DAMMARTIN-EN-GOËLE",type:"VLI"},
-{name:"VLI LA CHAPELLE-LA-REINE",type:"VLI"},
+let teams = [];
 
-{name:"VLM MOISSY-CRAMAYEL",type:"VLM"},
+async function loadTeams(){
+const status = document.getElementById("status");
 
-{name:"VLINFC MELUN",type:"VLINFC"},
-{name:"VLINFC CLAYE-SOUILLY",type:"VLINFC"},
-{name:"VLINFC FONTENAY-TRÉSIGNY",type:"VLINFC"},
-{name:"VLINFC ROZAY-EN-BRIE",type:"VLINFC"},
-{name:"VLINFC SAINT-FARGEAU",type:"VLINFC"},
-{name:"VLINFC CHAMPAGNE-SUR-SEINE",type:"VLINFC"},
-{name:"VLINFC VAUX-LE-PÉNIL",type:"VLINFC"}
-];
+const {data,error} = await db
+.from("bases")
+.select("id,nom,type,ville,actif")
+.eq("actif",true)
+.order("type")
+.order("nom");
 
-let addresses=[];
+if(error){
+status.textContent = "Erreur de connexion : " + error.message;
+return;
+}
+
+teams = data || [];
+status.textContent = teams.length + " engins chargés depuis Supabase.";
+
+renderTeams();
+}
 
 function renderTeams(){
-const box=document.getElementById("teams");
-box.innerHTML="";
-teams.forEach((t,i)=>{
-let color=t.type==="SMUR"?"#2475c7":t.type==="VLINFC"?"#299b58":"#d83b3b";
-box.innerHTML+=`<label class="team">
-<input type="checkbox" class="available" value="${i}">
-<span style="color:${color};font-weight:bold">${t.name}</span>
-</label>`;
+const box = document.getElementById("teams");
+box.innerHTML = "";
+
+const types = ["SMUR","VLI","VLM","VLINFC"];
+
+types.forEach(type=>{
+const group = teams.filter(t=>t.type===type);
+if(!group.length)return;
+
+const section = document.createElement("section");
+const title = document.createElement("h3");
+title.textContent = type + " (" + group.length + ")";
+title.style.color =
+type==="SMUR" ? "#2475c7" :
+type==="VLINFC" ? "#299b58" : "#d83b3b";
+
+const list = document.createElement("div");
+list.className="teams";
+
+group.forEach(team=>{
+const label=document.createElement("label");
+label.className="team";
+
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.className="available";
+checkbox.value=team.id;
+
+const name=document.createElement("span");
+name.textContent=team.nom + " — " + team.ville;
+
+label.append(checkbox,name);
+list.appendChild(label);
+});
+
+section.append(title,list);
+box.appendChild(section);
 });
 }
 
-function addAddress(){
-let input=document.getElementById("address");
-let value=input.value.trim();
-if(!value){alert("Saisir une adresse.");return;}
-addresses.push(value);
-input.value="";
-renderAddresses();
-document.getElementById("results").innerHTML=
-"<p>Adresse enregistrée. Les calculs routiers seront disponibles après connexion de l'API.</p>";
+function searchTeams(){
+const selected = [...document.querySelectorAll(".available:checked")]
+.map(c=>teams.find(t=>t.id===Number(c.value)))
+.filter(Boolean);
+
+const address=document.getElementById("address").value.trim();
+const results=document.getElementById("results");
+
+if(!address){
+results.textContent="Veuillez saisir une adresse d'intervention.";
+return;
 }
 
-function renderAddresses(){
-document.getElementById("addresses").innerHTML=addresses.map((a,i)=>
-`<div class="address"><strong>Adresse ${i+1}</strong><br>${escapeHTML(a)}</div>`
-).join("");
+if(!selected.length){
+results.textContent="Veuillez sélectionner au moins un engin.";
+return;
 }
 
-function clearAddress(){
-addresses=[];
+results.innerHTML="";
+const title=document.createElement("p");
+title.textContent="Adresse : "+address;
+results.appendChild(title);
+
+selected.forEach(t=>{
+const item=document.createElement("div");
+item.className="result";
+item.textContent=t.nom+" — "+t.ville;
+results.appendChild(item);
+});
+
+const warning=document.createElement("p");
+warning.className="small";
+warning.textContent="Les temps et distances routiers ne sont pas encore calculés.";
+results.appendChild(warning);
+}
+
+function clearSearch(){
 document.getElementById("address").value="";
-renderAddresses();
-document.getElementById("results").innerHTML="<p>Aucune recherche effectuée.</p>";
+document.querySelectorAll(".available").forEach(c=>c.checked=false);
+document.getElementById("results").textContent="Aucune recherche effectuée.";
 }
 
-function addTeam(){
-let name=document.getElementById("newName").value.trim();
-let type=document.getElementById("newType").value;
-if(!name){alert("Indiquer le nom de l'équipe.");return;}
-teams.push({name:name.toUpperCase(),type});
-document.getElementById("newName").value="";
-renderTeams();
-alert("Équipe ajoutée à cette maquette.");
+async function adminLogin(){
+const email=prompt("Adresse mail administrateur :");
+if(!email)return;
+
+const password=prompt("Mot de passe :");
+if(!password)return;
+
+const {error}=await db.auth.signInWithPassword({
+email,
+password
+});
+
+if(error){
+alert("Connexion refusée : "+error.message);
+return;
 }
 
-function escapeHTML(s){
-return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const {data,error:roleError}=await db
+.from("user_roles")
+.select("role")
+.eq("user_id",(await db.auth.getUser()).data.user.id)
+.eq("role","admin")
+.maybeSingle();
+
+if(roleError || !data){
+await db.auth.signOut();
+alert("Accès administrateur non autorisé.");
+return;
 }
 
-renderTeams();
+alert("Connexion administrateur réussie. Le module de gestion sera ajouté à l'étape suivante.");
+}
+
+loadTeams();
 </script>
+
+</body>
+</html>
+
 </body>
 </html>
