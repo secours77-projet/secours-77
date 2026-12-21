@@ -5,13 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SECOURS 77</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#243247}
 header{background:#17365d;color:white;padding:25px 18px;text-align:center}
 header h1{margin:0;font-size:30px;letter-spacing:2px}
 header p{margin:8px 0 0}
-main{max-width:900px;margin:22px auto;padding:0 14px}
+main{max-width:950px;margin:22px auto;padding:0 14px}
 .card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 9px #00000012}
 h2{font-size:19px;margin-top:0;color:#17365d}
 h3{font-size:16px;margin:18px 0 9px}
@@ -20,18 +21,21 @@ h3{font-size:16px;margin:18px 0 9px}
 .team input{width:18px;height:18px}
 input[type=text]{width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;font-size:16px;margin:8px 0}
 button{border:0;border-radius:7px;padding:12px 17px;font-size:15px;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:wait}
 .primary{background:#17365d;color:white}
 .secondary{background:#e5eaf1;color:#243247}
 .small{font-size:13px;color:#687587}
-.result{padding:12px;margin:8px 0;border-radius:7px;background:#f5f6f8}
+.result{padding:13px;margin:9px 0;border-radius:7px;background:#f5f6f8}
 .blue{border-left:5px solid #2475c7}
 .red{border-left:5px solid #d83b3b}
 .green{border-left:5px solid #299b58}
-footer{text-align:center;color:#718096;padding:20px;font-size:12px}
+.rank{font-weight:bold;color:#17365d}
 #status{padding:10px;background:#eef3f8;border-radius:7px;font-size:13px}
+footer{text-align:center;color:#718096;padding:20px;font-size:12px}
 .hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -51,13 +55,18 @@ footer{text-align:center;color:#718096;padding:20px;font-size:12px}
 
 <section class="card">
 <h2>2. Adresse d'intervention</h2>
-<input id="address" type="text" placeholder="Saisir l'adresse de l'intervention">
-<button class="primary" onclick="searchTeams()">Rechercher</button>
-<button class="secondary" onclick="clearSearch()">Effacer</button>
+<input id="address" type="text"
+placeholder="Saisir l'adresse de l'intervention">
+<button class="primary" id="searchButton" onclick="searchTeams()">
+Rechercher
+</button>
+<button class="secondary" onclick="clearSearch()">
+Effacer
+</button>
 </section>
 
 <section class="card">
-<h2>3. Moyens sélectionnés</h2>
+<h2>3. Moyens classés par temps de trajet</h2>
 <div id="results">Aucune recherche effectuée.</div>
 </section>
 
@@ -65,7 +74,8 @@ footer{text-align:center;color:#718096;padding:20px;font-size:12px}
 
 <footer>
 SECOURS 77 – Seine-et-Marne
-<br>Version en développement – Ne pas utiliser pour une décision opérationnelle.
+<br>
+Version en développement – Ne pas utiliser pour une décision opérationnelle.
 <br><br>
 <button class="secondary" onclick="adminLogin()">Administration</button>
 </footer>
@@ -74,7 +84,12 @@ SECOURS 77 – Seine-et-Marne
 
 <script>
 const SUPABASE_URL = "https://lgvdythyunpuaxafgphf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_wIyWKiYNsoni6a4YhBGc9w_sBCB3rxK  ";
+
+// Clé publique Supabase
+const SUPABASE_KEY = "sb_publishable_wIyWKiYNsoni6a4YhBGc9w_sBCB3rxK";
+
+const FUNCTION_URL =
+SUPABASE_URL + "/functions/v1/calcul-itineraire";
 
 const db = window.supabase.createClient(
 SUPABASE_URL,
@@ -84,117 +99,229 @@ SUPABASE_KEY
 let teams = [];
 
 async function loadTeams(){
+
 const status = document.getElementById("status");
+
+status.textContent = "Chargement des bases médicales...";
 
 const {data,error} = await db
 .from("bases")
-.select("id,nom,type,ville,actif")
+.select("id,nom,type,ville,latitude,longitude,actif")
 .eq("actif",true)
 .order("type")
 .order("nom");
 
 if(error){
-status.textContent = "Erreur de connexion : " + error.message;
+status.textContent = "Erreur Supabase : " + error.message;
 return;
 }
 
 teams = data || [];
-status.textContent = teams.length + " engins chargés depuis Supabase.";
+
+status.textContent =
+teams.length + " bases médicales chargées.";
 
 renderTeams();
 }
 
 function renderTeams(){
+
 const box = document.getElementById("teams");
 box.innerHTML = "";
 
 const types = ["SMUR","VLI","VLM","VLINFC"];
 
 types.forEach(type=>{
+
 const group = teams.filter(t=>t.type===type);
+
 if(!group.length)return;
 
 const section = document.createElement("section");
+
 const title = document.createElement("h3");
 title.textContent = type + " (" + group.length + ")";
-title.style.color =
-type==="SMUR" ? "#2475c7" :
-type==="VLINFC" ? "#299b58" : "#d83b3b";
 
 const list = document.createElement("div");
-list.className="teams";
+list.className = "teams";
 
 group.forEach(team=>{
-const label=document.createElement("label");
-label.className="team";
 
-const checkbox=document.createElement("input");
-checkbox.type="checkbox";
-checkbox.className="available";
-checkbox.value=team.id;
+const label = document.createElement("label");
+label.className = "team";
 
-const name=document.createElement("span");
-name.textContent=team.nom + " — " + team.ville;
+const checkbox = document.createElement("input");
+checkbox.type = "checkbox";
+checkbox.className = "available";
+checkbox.value = team.id;
+
+const name = document.createElement("span");
+name.textContent = team.nom + " — " + team.ville;
 
 label.append(checkbox,name);
 list.appendChild(label);
+
 });
 
 section.append(title,list);
 box.appendChild(section);
+
 });
 }
 
-function searchTeams(){
-const selected = [...document.querySelectorAll(".available:checked")]
-.map(c=>teams.find(t=>t.id===Number(c.value)))
+async function searchTeams(){
+
+const button = document.getElementById("searchButton");
+const results = document.getElementById("results");
+
+const address = document.getElementById("address").value.trim();
+
+const selected = [
+...document.querySelectorAll(".available:checked")
+]
+.map(c=>teams.find(t=>String(t.id)===c.value))
 .filter(Boolean);
 
-const address=document.getElementById("address").value.trim();
-const results=document.getElementById("results");
-
 if(!address){
-results.textContent="Veuillez saisir une adresse d'intervention.";
+results.textContent = "Veuillez saisir une adresse.";
 return;
 }
 
 if(!selected.length){
-results.textContent="Veuillez sélectionner au moins un engin.";
+results.textContent = "Veuillez sélectionner au moins un moyen.";
 return;
 }
 
-results.innerHTML="";
-const title=document.createElement("p");
-title.textContent="Adresse : "+address;
-results.appendChild(title);
+if(selected.length>22){
+results.textContent = "Maximum 22 moyens par recherche.";
+return;
+}
 
-selected.forEach(t=>{
-const item=document.createElement("div");
-item.className="result";
-item.textContent=t.nom+" — "+t.ville;
-results.appendChild(item);
+button.disabled = true;
+button.textContent = "Calcul en cours...";
+results.textContent = "Calcul des itinéraires routiers...";
+
+try{
+
+const {data:sessionData} = await db.auth.getSession();
+const accessToken = sessionData.session?.access_token;
+
+const response = await fetch(FUNCTION_URL,{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+...(accessToken ? {
+"Authorization":"Bearer "+accessToken
+}: {})
+},
+
+body:JSON.stringify({
+
+address:address,
+
+bases:selected.map(t=>({
+
+id:t.id,
+nom:t.nom,
+latitude:Number(t.latitude),
+longitude:Number(t.longitude)
+
+}))
+
+})
+
 });
 
-const warning=document.createElement("p");
-warning.className="small";
-warning.textContent="Les temps et distances routiers ne sont pas encore calculés.";
-results.appendChild(warning);
+const data = await response.json();
+
+if(!response.ok || !data.success){
+throw new Error(data.error || "Erreur de calcul");
+}
+
+displayResults(data);
+
+}catch(error){
+
+results.textContent =
+"Erreur : "+error.message;
+
+}finally{
+
+button.disabled = false;
+button.textContent = "Rechercher";
+
+}
+}
+
+function displayResults(data){
+
+const results = document.getElementById("results");
+results.innerHTML = "";
+
+const addressTitle = document.createElement("p");
+addressTitle.textContent = "Adresse : "+data.adresse;
+results.appendChild(addressTitle);
+
+if(!data.resultats || !data.resultats.length){
+
+results.textContent = "Aucun itinéraire disponible.";
+return;
+
+}
+
+data.resultats.forEach((team,index)=>{
+
+const item = document.createElement("div");
+
+item.className =
+"result "+(index===0 ? "green" : "blue");
+
+const title = document.createElement("strong");
+title.textContent =
+(index+1)+". "+team.nom;
+
+const details = document.createElement("p");
+details.textContent =
+team.distance_km+" km – "+
+team.duree_minutes+" min";
+
+const rank = document.createElement("span");
+rank.className = "rank";
+rank.textContent =
+index===0 ? "Temps de trajet le plus court" :
+"Classement selon la durée";
+
+item.append(title,details,rank);
+results.appendChild(item);
+
+});
+
 }
 
 function clearSearch(){
-document.getElementById("address").value="";
-document.querySelectorAll(".available").forEach(c=>c.checked=false);
-document.getElementById("results").textContent="Aucune recherche effectuée.";
+
+document.getElementById("address").value = "";
+
+document.querySelectorAll(".available")
+.forEach(c=>c.checked=false);
+
+document.getElementById("results").textContent =
+"Aucune recherche effectuée.";
+
 }
 
 async function adminLogin(){
-const email=prompt("Adresse mail administrateur :");
+
+const email = prompt("Adresse mail administrateur :");
 if(!email)return;
 
-const password=prompt("Mot de passe :");
+const password = prompt("Mot de passe :");
 if(!password)return;
 
-const {error}=await db.auth.signInWithPassword({
+const {error} = await db.auth.signInWithPassword({
 email,
 password
 });
@@ -204,10 +331,19 @@ alert("Connexion refusée : "+error.message);
 return;
 }
 
-const {data,error:roleError}=await db
+const {data:userData,error:userError} =
+await db.auth.getUser();
+
+if(userError || !userData.user){
+await db.auth.signOut();
+alert("Utilisateur introuvable.");
+return;
+}
+
+const {data,error:roleError} = await db
 .from("user_roles")
 .select("role")
-.eq("user_id",(await db.auth.getUser()).data.user.id)
+.eq("user_id",userData.user.id)
 .eq("role","admin")
 .maybeSingle();
 
@@ -217,14 +353,13 @@ alert("Accès administrateur non autorisé.");
 return;
 }
 
-alert("Connexion administrateur réussie. Le module de gestion sera ajouté à l'étape suivante.");
+alert("Connexion administrateur réussie. Module de gestion à compléter.");
+
 }
 
 loadTeams();
-</script>
 
-</body>
-</html>
+</script>
 
 </body>
 </html>
