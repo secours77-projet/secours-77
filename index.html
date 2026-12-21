@@ -983,90 +983,44 @@ async function searchTeams(){
 function displayResults(data){
 
   const results = document.getElementById("results");
-
   results.innerHTML = "";
 
-
   const addressTitle = document.createElement("p");
-
-  addressTitle.textContent =
-    "Adresse : " + data.adresse;
-
+  addressTitle.textContent = "Adresse : " + data.adresse;
   results.appendChild(addressTitle);
 
-
   if(!data.resultats || !data.resultats.length){
-
-    results.textContent =
-      "Aucun itinéraire disponible.";
-
+    results.textContent = "Aucun itinéraire disponible.";
     return;
-
   }
 
-
-  const count = document.createElement("p");
-
-  count.className = "small";
-
-  count.textContent =
-    data.resultats.length + " moyen(x) classé(s).";
-
-  results.appendChild(count);
-
-
-  data.resultats.forEach((team,index) => {
+  data.resultats.forEach((team,index)=>{
 
     const item = document.createElement("div");
-
 
     const originalTeam = teams.find(t =>
       String(t.id) === String(team.id)
     );
 
-
     const type = originalTeam
       ? String(originalTeam.type).trim().toUpperCase()
       : "";
-
 
     const colorClass =
       type === "VLINFC" ? "green" :
       type === "SMUR" ? "blue" : "red";
 
-
-    item.className =
-      "result " + colorClass;
-
+    item.className = "result " + colorClass;
 
     const title = document.createElement("strong");
-
-    title.textContent =
-      (index+1) + ". " + team.nom;
-
+    title.textContent = (index+1) + ". " + team.nom;
 
     const details = document.createElement("p");
-
     details.textContent =
       team.distance_km + " km – " +
       team.duree_minutes + " min";
 
-
-    const rank = document.createElement("span");
-
-    rank.className = "rank";
-
-    rank.textContent =
-      index === 0
-        ? "Temps de trajet le plus court"
-        : "Classement selon la durée";
-
-
-    item.append(
-      title,
-      details,
-      rank
-    );
+    item.append(title,details);
 
     results.appendChild(item);
 
