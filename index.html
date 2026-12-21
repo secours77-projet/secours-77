@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,354 +7,1179 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#243247}
-header{background:#17365d;color:white;padding:25px 18px;text-align:center}
-header h1{margin:0;font-size:30px;letter-spacing:2px}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f4f8;
+  color:#243247;
+}
+
+header{
+  background:#17365d;
+  color:white;
+  padding:25px 18px;
+  text-align:center;
+}
+
+header h1{
+  margin:0;
+  font-size:30px;
+  letter-spacing:2px;
+}
+
 header p{margin:8px 0 0}
-main{max-width:950px;margin:22px auto;padding:0 14px}
-.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 9px #00000012}
-h2{font-size:19px;margin-top:0;color:#17365d}
-h3{font-size:16px;margin:18px 0 9px}
-.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
-.team{padding:11px;border:1px solid #ddd;border-radius:7px;display:flex;gap:9px;align-items:center}
-.team input{width:18px;height:18px}
-input[type=text]{width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;font-size:16px;margin:8px 0}
-button{border:0;border-radius:7px;padding:12px 17px;font-size:15px;cursor:pointer;margin:4px}
-button:disabled{opacity:.5;cursor:wait}
-.primary{background:#17365d;color:white}
-.secondary{background:#e5eaf1;color:#243247}
-.small{font-size:13px;color:#687587}
-.result{padding:13px;margin:9px 0;border-radius:7px;background:#f5f6f8}
-.blue{border-left:5px solid #2475c7}
-.red{border-left:5px solid #d83b3b}
-.green{border-left:5px solid #299b58}
-.rank{font-weight:bold;color:#17365d}
-#status{padding:10px;background:#eef3f8;border-radius:7px;font-size:13px}
-footer{text-align:center;color:#718096;padding:20px;font-size:12px}
-.hidden{display:none}
+
+main{
+  max-width:950px;
+  margin:22px auto;
+  padding:0 14px;
+}
+
+.card{
+  background:white;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 2px 9px #00000012;
+}
+
+h2{
+  font-size:19px;
+  margin-top:0;
+  color:#17365d;
+}
+
+button{
+  border:0;
+  border-radius:7px;
+  padding:11px 14px;
+  font-size:14px;
+  cursor:pointer;
+  margin:3px;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:wait;
+}
+
+.primary{
+  background:#17365d;
+  color:white;
+}
+
+.secondary{
+  background:#e5eaf1;
+  color:#243247;
+}
+
+.small{
+  font-size:13px;
+  color:#687587;
+}
+
+#status{
+  padding:10px;
+  background:#eef3f8;
+  border-radius:7px;
+  font-size:13px;
+  margin-bottom:14px;
+}
+
+/* Menus des spécialités */
+
+.global-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:12px 0 16px;
+}
+
+.specialty{
+  border:1px solid #dce2e9;
+  border-radius:9px;
+  margin:10px 0;
+  overflow:hidden;
+}
+
+.specialty summary{
+  cursor:pointer;
+  list-style:none;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-weight:bold;
+}
+
+.specialty summary::-webkit-details-marker{
+  display:none;
+}
+
+.specialty summary:after{
+  content:"＋";
+  font-size:19px;
+  color:#687587;
+}
+
+.specialty[open] summary:after{
+  content:"−";
+}
+
+.specialty.smur{
+  border-left:5px solid #2475c7;
+}
+
+.specialty.vli,
+.specialty.vlm{
+  border-left:5px solid #d83b3b;
+}
+
+.specialty.vlinfc{
+  border-left:5px solid #299b58;
+}
+
+.smur summary{color:#2475c7}
+.vli summary,.vlm summary{color:#d83b3b}
+.vlinfc summary{color:#299b58}
+
+.specialty-content{
+  padding:5px 12px 14px;
+}
+
+.specialty-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-bottom:12px;
+}
+
+.specialty-actions button{
+  font-size:12px;
+  padding:8px 10px;
+}
+
+/* Cases des engins */
+
+.teams{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:9px;
+}
+
+.team{
+  min-height:46px;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  cursor:pointer;
+  background:white;
+}
+
+.team input{
+  appearance:auto;
+  -webkit-appearance:checkbox;
+  width:19px;
+  height:19px;
+  min-width:19px;
+  margin:0;
+  flex-shrink:0;
+  cursor:pointer;
+  accent-color:#2475c7;
+}
+
+.team.vlinfc input{
+  accent-color:#299b58;
+}
+
+.team span{
+  font-size:14px;
+  font-weight:600;
+}
+
+.team.vlinfc span{
+  color:#25894e;
+}
+
+#selectionCount{
+  font-size:13px;
+  color:#687587;
+  margin:12px 0;
+}
+
+/* Adresse */
+
+input[type=text]{
+  width:100%;
+  padding:13px;
+  border:1px solid #bbb;
+  border-radius:7px;
+  font-size:16px;
+  margin:8px 0;
+}
+
+.address-wrapper{
+  position:relative;
+}
+
+#suggestions{
+  position:absolute;
+  top:100%;
+  left:0;
+  right:0;
+  z-index:20;
+  background:white;
+  border:1px solid #ccd3dc;
+  border-radius:7px;
+  box-shadow:0 4px 12px #00000015;
+  overflow:hidden;
+}
+
+.suggestion{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:white;
+  border-radius:0;
+  padding:13px;
+  margin:0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+
+.suggestion:hover{
+  background:#eef3f8;
+}
+
+[hidden]{
+  display:none !important;
+}
+
+/* Résultats */
+
+.result{
+  padding:13px;
+  margin:9px 0;
+  border-radius:7px;
+  background:#f5f6f8;
+}
+
+.result.blue{
+  border-left:5px solid #2475c7;
+}
+
+.result.red{
+  border-left:5px solid #d83b3b;
+}
+
+.result.green{
+  border-left:5px solid #299b58;
+}
+
+.rank{
+  font-size:13px;
+  font-weight:bold;
+  color:#17365d;
+}
+
+footer{
+  text-align:center;
+  color:#718096;
+  padding:20px;
+  font-size:12px;
+}
+
+@media(max-width:500px){
+  .card{padding:15px}
+  .teams{grid-template-columns:1fr}
+  .specialty-actions button{flex:1}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>SECOURS 77</h1>
-<p>Moyens médicaux et paramédicaux</p>
-<p>Seine-et-Marne</p>
+  <h1>SECOURS 77</h1>
+  <p>Moyens médicaux et paramédicaux</p>
+  <p>Seine-et-Marne</p>
 </header>
 
 <main>
+<!-- 1. SELECTION DES EQUIPES -->
 
 <section class="card">
-<h2>1. Équipes disponibles</h2>
-<p class="small">Sélectionner les moyens disponibles pour votre recherche.</p>
-<div id="status">Connexion à la base de données...</div>
-<div id="teams"></div>
+  <h2>1. Équipes disponibles</h2>
+
+  <p class="small">
+    Sélectionner les moyens disponibles pour votre recherche.
+  </p>
+
+  <div id="status">
+    Connexion à la base de données...
+  </div>
+
+  <div class="global-actions">
+    <button class="primary" onclick="setAllTeams(true)">
+      Tout cocher
+    </button>
+
+    <button class="secondary" onclick="setAllTeams(false)">
+      Tout désélectionner
+    </button>
+  </div>
+
+  <div id="teams"></div>
+
+  <div id="selectionCount">
+    0 moyen sélectionné
+  </div>
 </section>
 
-<section class="card">
-<h2>2. Adresse d'intervention</h2>
-<input id="address" type="text"
-placeholder="Saisir l'adresse de l'intervention">
-<button class="primary" id="searchButton" onclick="searchTeams()">
-Rechercher
-</button>
-<button class="secondary" onclick="clearSearch()">
-Effacer
-</button>
-</section>
+
+<!-- 2. ADRESSE D'INTERVENTION -->
 
 <section class="card">
-<h2>3. Moyens classés par temps de trajet</h2>
-<div id="results">Aucune recherche effectuée.</div>
+  <h2>2. Adresse d'intervention</h2>
+
+  <div class="address-wrapper">
+
+    <input
+      id="address"
+      type="text"
+      placeholder="Commencez à saisir une adresse..."
+      autocomplete="off"
+      aria-label="Adresse d'intervention"
+      aria-autocomplete="list"
+    >
+
+    <div id="suggestions" hidden></div>
+
+  </div>
+
+  <p class="small">
+    Sélectionnez une adresse proposée ou saisissez directement votre adresse.
+  </p>
+
+  <button
+    class="primary"
+    id="searchButton"
+    onclick="searchTeams()"
+  >
+    Rechercher
+  </button>
+
+  <button
+    class="secondary"
+    onclick="clearSearch()"
+  >
+    Effacer
+  </button>
+</section>
+
+
+<!-- 3. RESULTATS -->
+
+<section class="card">
+  <h2>3. Moyens classés par temps de trajet</h2>
+
+  <div id="results">
+    Aucune recherche effectuée.
+  </div>
 </section>
 
 </main>
 
+
+<!-- PIED DE PAGE -->
+
 <footer>
-SECOURS 77 – Seine-et-Marne
-<br>
-Version en développement – Ne pas utiliser pour une décision opérationnelle.
-<br><br>
-<button class="secondary" onclick="adminLogin()">Administration</button>
+  SECOURS 77 – Seine-et-Marne
+
+  <br>
+
+  Version en développement – Ne pas utiliser pour une décision opérationnelle.
+
+  <br><br>
+
+  <button
+    class="secondary"
+    onclick="adminLogin()"
+  >
+    Administration
+  </button>
 </footer>
 
+
+<!-- BIBLIOTHEQUE SUPABASE -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://lgvdythyunpuaxafgphf.supabase.co";
 
-// Clé publique Supabase
-const SUPABASE_KEY = "sb_publishable_wIyWKiYNsoni6a4YhBGc9w_sBCB3rxK";
+// ==========================================
+// CONFIGURATION SUPABASE
+// ==========================================
+
+const SUPABASE_URL =
+"https://lgvdythyunpuaxafgphf.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_wIyWKiYNsoni6a4YhBGc9w_sBCB3rxK";
 
 const FUNCTION_URL =
 SUPABASE_URL + "/functions/v1/calcul-itineraires";
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 let teams = [];
+let addressTimer = null;
+let addressController = null;
+
+
+// ==========================================
+// SPECIALITES
+// ==========================================
+
+const specialtyConfig = [
+  {type:"SMUR",label:"SMUR",css:"smur"},
+  {type:"VLI",label:"VLI",css:"vli"},
+  {type:"VLM",label:"VLM",css:"vlm"},
+  {type:"VLINFC",label:"VLINFC",css:"vlinfc"}
+];
+
+
+// ==========================================
+// CHARGEMENT DES BASES SUPABASE
+// ==========================================
 
 async function loadTeams(){
 
-const status = document.getElementById("status");
+  const status = document.getElementById("status");
 
-status.textContent = "Chargement des bases médicales...";
+  status.textContent =
+    "Chargement des bases médicales...";
 
-const {data,error} = await db
-.from("bases")
-.select("id,nom,type,ville,latitude,longitude,actif")
-.eq("actif",true)
-.order("type")
-.order("nom");
+  const {data,error} = await db
+    .from("bases")
+    .select("id,nom,type,ville,latitude,longitude,actif")
+    .eq("actif",true)
+    .order("type")
+    .order("nom");
 
-if(error){
-status.textContent = "Erreur Supabase : " + error.message;
-return;
+  if(error){
+
+    status.textContent =
+      "Erreur Supabase : " + error.message;
+
+    return;
+  }
+
+  teams = data || [];
+
+  status.textContent =
+    teams.length + " bases médicales chargées.";
+
+  renderTeams();
+
+  updateSelectionCount();
 }
 
-teams = data || [];
 
-status.textContent =
-teams.length + " bases médicales chargées.";
-
-renderTeams();
-}
+// ==========================================
+// AFFICHAGE DES MENUS PAR SPECIALITE
+// ==========================================
 
 function renderTeams(){
 
-const box = document.getElementById("teams");
-box.innerHTML = "";
+  const box = document.getElementById("teams");
 
-const types = ["SMUR","VLI","VLM","VLINFC"];
+  box.innerHTML = "";
 
-types.forEach(type=>{
+  specialtyConfig.forEach(config => {
 
-const group = teams.filter(t=>t.type===type);
+    const group = teams.filter(t =>
+      String(t.type).trim().toUpperCase() === config.type
+    );
 
-if(!group.length)return;
+    if(!group.length)return;
 
-const section = document.createElement("section");
+    const details = document.createElement("details");
 
-const title = document.createElement("h3");
-title.textContent = type + " (" + group.length + ")";
+    details.className =
+      "specialty " + config.css;
 
-const list = document.createElement("div");
-list.className = "teams";
+    // Menus fermés au démarrage.
 
-group.forEach(team=>{
+    const summary = document.createElement("summary");
 
-const label = document.createElement("label");
-label.className = "team";
+    summary.textContent =
+      config.label + " (" + group.length + ")";
 
-const checkbox = document.createElement("input");
-checkbox.type = "checkbox";
-checkbox.className = "available";
-checkbox.value = team.id;
+    const content = document.createElement("div");
 
-const name = document.createElement("span");
-name.textContent = team.nom + " — " + team.ville;
+    content.className = "specialty-content";
 
-label.append(checkbox,name);
-list.appendChild(label);
+    const actions = document.createElement("div");
 
-});
+    actions.className = "specialty-actions";
 
-section.append(title,list);
-box.appendChild(section);
 
-});
+    // Bouton tout cocher de la spécialité
+
+    const selectButton = document.createElement("button");
+
+    selectButton.className = "primary";
+
+    selectButton.textContent = "Tout cocher";
+
+    selectButton.onclick = () =>
+      setSpecialty(config.type,true);
+
+
+    // Bouton tout décocher de la spécialité
+
+    const unselectButton = document.createElement("button");
+
+    unselectButton.className = "secondary";
+
+    unselectButton.textContent = "Tout décocher";
+
+    unselectButton.onclick = () =>
+      setSpecialty(config.type,false);
+
+    actions.append(
+      selectButton,
+      unselectButton
+    );
+
+
+    // Liste des engins
+
+    const list = document.createElement("div");
+
+    list.className = "teams";
+
+    group.forEach(team => {
+
+      const label = document.createElement("label");
+
+      label.className =
+        "team " + config.css;
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+
+      checkbox.className = "available";
+
+      checkbox.value = team.id;
+
+      checkbox.addEventListener(
+        "change",
+        updateSelectionCount
+      );
+
+      const name = document.createElement("span");
+
+      // Conservation du nom complet de l'engin.
+
+      name.textContent = team.nom;
+
+      label.append(
+        checkbox,
+        name
+      );
+
+      list.appendChild(label);
+
+    });
+
+    content.append(
+      actions,
+      list
+    );
+
+    details.append(
+      summary,
+      content
+    );
+
+    box.appendChild(details);
+
+  });
+
 }
+
+
+// ==========================================
+// TOUT COCHER / TOUT DESELECTIONNER
+// ==========================================
+
+function setAllTeams(selected){
+
+  document.querySelectorAll(".available")
+    .forEach(c => {
+      c.checked = selected;
+    });
+
+  updateSelectionCount();
+}
+
+
+// ==========================================
+// SELECTION PAR SPECIALITE
+// ==========================================
+
+function setSpecialty(type,selected){
+
+  const normalizedType = type.toUpperCase();
+
+  teams
+    .filter(t =>
+      String(t.type).trim().toUpperCase() === normalizedType
+    )
+    .forEach(team => {
+
+      const checkbox = [
+        ...document.querySelectorAll(".available")
+      ].find(c =>
+        String(c.value) === String(team.id)
+      );
+
+      if(checkbox){
+        checkbox.checked = selected;
+      }
+
+    });
+
+  updateSelectionCount();
+}
+
+
+// ==========================================
+// COMPTEUR DES ENGINS SELECTIONNES
+// ==========================================
+
+function updateSelectionCount(){
+
+  const count = document.querySelectorAll(
+    ".available:checked"
+  ).length;
+
+  document.getElementById("selectionCount").textContent =
+    count + (
+      count > 1
+        ? " moyens sélectionnés"
+        : " moyen sélectionné"
+    );
+
+}
+
+</script>
+<script>
+
+// ==========================================
+// SUGGESTIONS AUTOMATIQUES D'ADRESSES
+// ==========================================
+
+const addressInput = document.getElementById("address");
+
+const suggestionsBox =
+  document.getElementById("suggestions");
+
+
+addressInput.addEventListener("input",() => {
+
+  clearTimeout(addressTimer);
+
+  if(addressController){
+    addressController.abort();
+  }
+
+  const query = addressInput.value.trim();
+
+  if(query.length < 3){
+    hideSuggestions();
+    return;
+  }
+
+  addressTimer = setTimeout(() => {
+    searchAddresses(query);
+  },350);
+
+});
+
+
+async function searchAddresses(query){
+
+  if(addressController){
+    addressController.abort();
+  }
+
+  addressController = new AbortController();
+
+  try{
+
+    const url = new URL(
+      "https://api-adresse.data.gouv.fr/search/"
+    );
+
+    url.searchParams.set("q",query);
+    url.searchParams.set("limit","6");
+    url.searchParams.set("autocomplete","1");
+
+    const response = await fetch(url,{
+      signal:addressController.signal
+    });
+
+    if(!response.ok){
+      throw new Error("Service d'adresses indisponible");
+    }
+
+    const data = await response.json();
+
+    if(addressInput.value.trim() !== query)return;
+
+    displaySuggestions(data.features || []);
+
+  }catch(error){
+
+    if(error.name !== "AbortError"){
+      hideSuggestions();
+      console.warn("Suggestions :",error.message);
+    }
+
+  }
+
+}
+
+
+function displaySuggestions(features){
+
+  suggestionsBox.innerHTML = "";
+
+  if(!features.length){
+    hideSuggestions();
+    return;
+  }
+
+  features.forEach(feature => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "suggestion";
+
+    button.textContent = feature.properties.label;
+
+    button.addEventListener("click",() => {
+
+      addressInput.value = feature.properties.label;
+
+      hideSuggestions();
+
+      addressInput.focus();
+
+    });
+
+    suggestionsBox.appendChild(button);
+
+  });
+
+  suggestionsBox.hidden = false;
+
+}
+
+
+function hideSuggestions(){
+
+  suggestionsBox.hidden = true;
+
+  suggestionsBox.innerHTML = "";
+
+}
+
+
+addressInput.addEventListener("keydown",event => {
+
+  if(event.key === "Escape"){
+    hideSuggestions();
+  }
+
+  if(event.key === "Enter" && !suggestionsBox.hidden){
+
+    const first = suggestionsBox.querySelector("button");
+
+    if(first){
+      event.preventDefault();
+      first.click();
+    }
+
+  }
+
+});
+
+
+document.addEventListener("click",event => {
+
+  if(
+    !addressInput.contains(event.target) &&
+    !suggestionsBox.contains(event.target)
+  ){
+    hideSuggestions();
+  }
+
+});
+
+
+// ==========================================
+// CALCUL DES ITINERAIRES
+// ==========================================
 
 async function searchTeams(){
 
-const button = document.getElementById("searchButton");
-const results = document.getElementById("results");
+  const button = document.getElementById("searchButton");
 
-const address = document.getElementById("address").value.trim();
+  const results = document.getElementById("results");
 
-const selected = [
-...document.querySelectorAll(".available:checked")
-]
-.map(c=>teams.find(t=>String(t.id)===c.value))
-.filter(Boolean);
+  const address = addressInput.value.trim();
 
-if(!address){
-results.textContent = "Veuillez saisir une adresse.";
-return;
+  const selected = [
+    ...document.querySelectorAll(".available:checked")
+  ]
+  .map(c =>
+    teams.find(t =>
+      String(t.id) === String(c.value)
+    )
+  )
+  .filter(Boolean);
+
+
+  if(!address){
+
+    results.textContent =
+      "Veuillez saisir une adresse.";
+
+    return;
+  }
+
+
+  if(!selected.length){
+
+    results.textContent =
+      "Veuillez sélectionner au moins un moyen disponible.";
+
+    return;
+  }
+
+
+  if(selected.length > 22){
+
+    results.textContent =
+      "Maximum 22 moyens par recherche.";
+
+    return;
+  }
+
+
+  hideSuggestions();
+
+  button.disabled = true;
+
+  button.textContent = "Calcul en cours...";
+
+  results.textContent =
+    "Calcul des itinéraires routiers...";
+
+
+  try{
+
+    const {data:sessionData} =
+      await db.auth.getSession();
+
+    const accessToken =
+      sessionData.session?.access_token;
+
+
+    const response = await fetch(FUNCTION_URL,{
+
+      method:"POST",
+
+      headers:{
+
+        "Content-Type":"application/json",
+
+        "apikey":SUPABASE_KEY,
+
+        ...(accessToken ? {
+          "Authorization":"Bearer " + accessToken
+        } : {})
+
+      },
+
+      body:JSON.stringify({
+
+        address:address,
+
+        bases:selected.map(t => ({
+
+          id:t.id,
+
+          nom:t.nom,
+
+          latitude:Number(t.latitude),
+
+          longitude:Number(t.longitude)
+
+        }))
+
+      })
+
+    });
+
+
+    const data = await response.json();
+
+
+    if(!response.ok || !data.success){
+
+      throw new Error(
+        data.error || "Erreur de calcul"
+      );
+
+    }
+
+
+    displayResults(data);
+
+
+  }catch(error){
+
+    results.textContent =
+      "Erreur : " + error.message;
+
+  }finally{
+
+    button.disabled = false;
+
+    button.textContent = "Rechercher";
+
+  }
+
 }
 
-if(!selected.length){
-results.textContent = "Veuillez sélectionner au moins un moyen.";
-return;
-}
 
-if(selected.length>22){
-results.textContent = "Maximum 22 moyens par recherche.";
-return;
-}
-
-button.disabled = true;
-button.textContent = "Calcul en cours...";
-results.textContent = "Calcul des itinéraires routiers...";
-
-try{
-
-const {data:sessionData} = await db.auth.getSession();
-const accessToken = sessionData.session?.access_token;
-
-const response = await fetch(FUNCTION_URL,{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json",
-"apikey":SUPABASE_KEY,
-...(accessToken ? {
-"Authorization":"Bearer "+accessToken
-}: {})
-},
-
-body:JSON.stringify({
-
-address:address,
-
-bases:selected.map(t=>({
-
-id:t.id,
-nom:t.nom,
-latitude:Number(t.latitude),
-longitude:Number(t.longitude)
-
-}))
-
-})
-
-});
-
-const data = await response.json();
-
-if(!response.ok || !data.success){
-throw new Error(data.error || "Erreur de calcul");
-}
-
-displayResults(data);
-
-}catch(error){
-
-results.textContent =
-"Erreur : "+error.message;
-
-}finally{
-
-button.disabled = false;
-button.textContent = "Rechercher";
-
-}
-}
+// ==========================================
+// AFFICHAGE DES RESULTATS
+// ==========================================
 
 function displayResults(data){
 
-const results = document.getElementById("results");
-results.innerHTML = "";
+  const results = document.getElementById("results");
 
-const addressTitle = document.createElement("p");
-addressTitle.textContent = "Adresse : "+data.adresse;
-results.appendChild(addressTitle);
+  results.innerHTML = "";
 
-if(!data.resultats || !data.resultats.length){
 
-results.textContent = "Aucun itinéraire disponible.";
-return;
+  const addressTitle = document.createElement("p");
+
+  addressTitle.textContent =
+    "Adresse : " + data.adresse;
+
+  results.appendChild(addressTitle);
+
+
+  if(!data.resultats || !data.resultats.length){
+
+    results.textContent =
+      "Aucun itinéraire disponible.";
+
+    return;
+
+  }
+
+
+  const count = document.createElement("p");
+
+  count.className = "small";
+
+  count.textContent =
+    data.resultats.length + " moyen(x) classé(s).";
+
+  results.appendChild(count);
+
+
+  data.resultats.forEach((team,index) => {
+
+    const item = document.createElement("div");
+
+
+    const originalTeam = teams.find(t =>
+      String(t.id) === String(team.id)
+    );
+
+
+    const type = originalTeam
+      ? String(originalTeam.type).trim().toUpperCase()
+      : "";
+
+
+    const colorClass =
+      type === "VLINFC" ? "green" :
+      type === "SMUR" ? "blue" : "red";
+
+
+    item.className =
+      "result " + colorClass;
+
+
+    const title = document.createElement("strong");
+
+    title.textContent =
+      (index+1) + ". " + team.nom;
+
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      team.distance_km + " km – " +
+      team.duree_minutes + " min";
+
+
+    const rank = document.createElement("span");
+
+    rank.className = "rank";
+
+    rank.textContent =
+      index === 0
+        ? "Temps de trajet le plus court"
+        : "Classement selon la durée";
+
+
+    item.append(
+      title,
+      details,
+      rank
+    );
+
+    results.appendChild(item);
+
+  });
 
 }
 
-data.resultats.forEach((team,index)=>{
 
-const item = document.createElement("div");
-
-item.className =
-"result "+(index===0 ? "green" : "blue");
-
-const title = document.createElement("strong");
-title.textContent =
-(index+1)+". "+team.nom;
-
-const details = document.createElement("p");
-details.textContent =
-team.distance_km+" km – "+
-team.duree_minutes+" min";
-
-const rank = document.createElement("span");
-rank.className = "rank";
-rank.textContent =
-index===0 ? "Temps de trajet le plus court" :
-"Classement selon la durée";
-
-item.append(title,details,rank);
-results.appendChild(item);
-
-});
-
-}
+// ==========================================
+// EFFACER UNE RECHERCHE
+// ==========================================
 
 function clearSearch(){
 
-document.getElementById("address").value = "";
+  addressInput.value = "";
 
-document.querySelectorAll(".available")
-.forEach(c=>c.checked=false);
+  hideSuggestions();
 
-document.getElementById("results").textContent =
-"Aucune recherche effectuée.";
+  setAllTeams(false);
+
+  document.getElementById("results").textContent =
+    "Aucune recherche effectuée.";
 
 }
+
+
+// ==========================================
+// AUTHENTIFICATION ADMINISTRATEUR
+// ==========================================
 
 async function adminLogin(){
 
-const email = prompt("Adresse mail administrateur :");
-if(!email)return;
+  const email = prompt(
+    "Adresse mail administrateur :"
+  );
 
-const password = prompt("Mot de passe :");
-if(!password)return;
+  if(!email)return;
 
-const {error} = await db.auth.signInWithPassword({
-email,
-password
-});
 
-if(error){
-alert("Connexion refusée : "+error.message);
-return;
+  const password = prompt("Mot de passe :");
+
+  if(!password)return;
+
+
+  const {error} = await db.auth.signInWithPassword({
+
+    email,
+    password
+
+  });
+
+
+  if(error){
+
+    alert(
+      "Connexion refusée : " + error.message
+    );
+
+    return;
+
+  }
+
+
+  const {data:userData,error:userError} =
+    await db.auth.getUser();
+
+
+  if(userError || !userData.user){
+
+    await db.auth.signOut();
+
+    alert("Utilisateur introuvable.");
+
+    return;
+
+  }
+
+
+  const {data,error:roleError} = await db
+
+    .from("user_roles")
+
+    .select("role")
+
+    .eq("user_id",userData.user.id)
+
+    .eq("role","admin")
+
+    .maybeSingle();
+
+
+  if(roleError || !data){
+
+    await db.auth.signOut();
+
+    alert("Accès administrateur non autorisé.");
+
+    return;
+
+  }
+
+
+  alert(
+    "Connexion administrateur réussie. " +
+    "Module de gestion à compléter."
+  );
+
 }
 
-const {data:userData,error:userError} =
-await db.auth.getUser();
 
-if(userError || !userData.user){
-await db.auth.signOut();
-alert("Utilisateur introuvable.");
-return;
-}
-
-const {data,error:roleError} = await db
-.from("user_roles")
-.select("role")
-.eq("user_id",userData.user.id)
-.eq("role","admin")
-.maybeSingle();
-
-if(roleError || !data){
-await db.auth.signOut();
-alert("Accès administrateur non autorisé.");
-return;
-}
-
-alert("Connexion administrateur réussie. Module de gestion à compléter.");
-
-}
+// ==========================================
+// DEMARRAGE DU SITE
+// ==========================================
 
 loadTeams();
 
