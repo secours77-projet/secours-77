@@ -1217,21 +1217,87 @@ async function adminLogout(){
 
 }
 
-function showCategoryManager(){
 
-  document.getElementById("adminContent").innerHTML =
-    "<h3>Gestion des catégories</h3>" +
-    "<p>Module de gestion des catégories.</p>";
+async function showCategoryManager(){
+
+  const content = document.getElementById("adminContent");
+
+  content.innerHTML = "<h3>Gestion des catégories</h3>";
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("id,nom,code,css,actif,ordre")
+    .order("ordre");
+
+  if(error){
+    content.innerHTML +=
+      "<p>Erreur : " + error.message + "</p>";
+    return;
+  }
+
+  const list = document.createElement("div");
+
+  data.forEach(category => {
+
+    const item = document.createElement("div");
+
+    item.style.padding = "10px";
+    item.style.borderBottom = "1px solid #ddd";
+
+    item.textContent =
+      category.nom + " (" + category.code + ") - " +
+      (category.actif ? "Active" : "Désactivée");
+
+    list.appendChild(item);
+
+  });
+
+  content.appendChild(list);
 
 }
 
-function showTeamManager(){
 
-  document.getElementById("adminContent").innerHTML =
-    "<h3>Gestion des engins</h3>" +
-    "<p>Module de gestion des engins.</p>";
+async function showTeamManager(){
+
+  const content = document.getElementById("adminContent");
+
+  content.innerHTML = "<h3>Gestion des engins</h3>";
+
+  const {data,error} = await db
+    .from("bases")
+    .select("id,nom,type,ville,actif")
+    .order("type")
+    .order("nom");
+
+  if(error){
+    content.innerHTML +=
+      "<p>Erreur : " + error.message + "</p>";
+    return;
+  }
+
+  const list = document.createElement("div");
+
+  data.forEach(team => {
+
+    const item = document.createElement("div");
+
+    item.style.padding = "10px";
+    item.style.borderBottom = "1px solid #ddd";
+
+    item.textContent =
+      team.nom + " - " +
+      team.type + " - " +
+      team.ville + " - " +
+      (team.actif ? "Actif" : "Désactivé");
+
+    list.appendChild(item);
+
+  });
+
+  content.appendChild(list);
 
 }
+
 
 
 // ==========================================
