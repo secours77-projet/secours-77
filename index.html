@@ -413,7 +413,36 @@ footer{
     Administration
   </button>
 </footer>
+<!-- PANNEAU ADMINISTRATION -->
 
+<section class="card" id="adminPanel" hidden>
+
+  <h2>Administration SECOURS 77</h2>
+
+  <p>Gestion des catégories et des engins médicaux.</p>
+
+  <div class="admin-actions">
+
+    <button class="primary" onclick="showCategoryManager()">
+      Gestion des catégories
+    </button>
+
+    <button class="primary" onclick="showTeamManager()">
+      Gestion des engins
+    </button>
+
+  </div>
+
+  <div id="adminContent"></div>
+
+  <button
+    class="secondary"
+    onclick="adminLogout()"
+  >
+    Déconnexion administrateur
+  </button>
+
+</section>
 
 <!-- BIBLIOTHEQUE SUPABASE -->
 
@@ -447,21 +476,57 @@ let addressController = null;
 // SPECIALITES
 // ==========================================
 
-const specialtyConfig = [
-  {type:"SMUR",label:"SMUR",css:"smur"},
-  {type:"VLI",label:"VLI",css:"vli"},
-  {type:"VLM",label:"VLM",css:"vlm"},
-  {type:"VLINFC",label:"VLINFC",css:"vlinfc"}
-];
 
 
 // ==========================================
 // CHARGEMENT DES BASES SUPABASE
 // ==========================================
 
+// ==========================================
+// CHARGEMENT DYNAMIQUE DES CATEGORIES
+// ==========================================
+
+let specialtyConfig = [];
+
+async function loadCategories(){
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("id,nom,code,css,actif,ordre")
+    .eq("actif",true)
+    .order("ordre")
+    .order("nom");
+
+  if(error){
+    console.error("Erreur catégories :",error.message);
+    return false;
+  }
+
+  specialtyConfig = (data || []).map(category => ({
+    id: category.id,
+    type: category.code,
+    label: category.nom,
+    css: category.css
+  }));
+
+  return true;
+}
+
+
 async function loadTeams(){
 
   const status = document.getElementById("status");
+
+  status.textContent =
+    "Chargement des catégories...";
+
+  const categoriesLoaded = await loadCategories();
+
+  if(!categoriesLoaded){
+    status.textContent =
+      "Erreur de chargement des catégories.";
+    return;
+  }
 
   status.textContent =
     "Chargement des bases médicales...";
@@ -491,6 +556,8 @@ async function loadTeams(){
   updateSelectionCount();
 }
 
+  
+
 
 // ==========================================
 // AFFICHAGE DES MENUS PAR SPECIALITE
@@ -505,7 +572,8 @@ function renderTeams(){
   specialtyConfig.forEach(config => {
 
     const group = teams.filter(t =>
-      String(t.type).trim().toUpperCase() === config.type
+      String(t.type).trim().toUpperCase() ===
+String(config.type).trim().toUpperCase()
     );
 
     if(!group.length)return;
@@ -639,7 +707,8 @@ function setAllTeams(selected){
 
 function setSpecialty(type,selected){
 
-  const normalizedType = type.toUpperCase();
+  const normalizedType =
+  String(type).trim().toUpperCase();
 
   teams
     .filter(t =>
@@ -1006,9 +1075,13 @@ function displayResults(data){
       ? String(originalTeam.type).trim().toUpperCase()
       : "";
 
-    const colorClass =
-      type === "VLINFC" ? "green" :
-      type === "SMUR" ? "blue" : "red";
+    const category = specialtyConfig.find(c =>
+  String(c.type).trim().toUpperCase() === type
+);
+
+const colorClass = category
+  ? category.css
+  : "default";
 
     item.className = "result " + colorClass;
 
@@ -1123,10 +1196,40 @@ async function adminLogin(){
   }
 
 
-  alert(
-    "Connexion administrateur réussie. " +
-    "Module de gestion à compléter."
-  );
+  document.getElementById("adminPanel").hidden = false;
+
+document.getElementById("adminPanel").scrollIntoView({
+  behavior: "smooth"
+});
+
+alert("Connexion administrateur réussie.");
+}
+
+async function adminLogout(){
+
+  await db.auth.signOut();
+
+  document.getElementById("adminPanel").hidden = true;
+
+  document.getElementById("adminContent").innerHTML = "";
+
+  alert("Déconnexion administrateur effectuée.");
+
+}
+
+function showCategoryManager(){
+
+  document.getElementById("adminContent").innerHTML =
+    "<h3>Gestion des catégories</h3>" +
+    "<p>Module de gestion des catégories.</p>";
+
+}
+
+function showTeamManager(){
+
+  document.getElementById("adminContent").innerHTML =
+    "<h3>Gestion des engins</h3>" +
+    "<p>Module de gestion des engins.</p>";
 
 }
 
