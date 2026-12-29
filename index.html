@@ -702,6 +702,7 @@ async function toggleCategory(category){
   }
 
   specialtyConfig = (data || []).map(category => ({
+    console.table(specialtyConfig);
     id: category.id,
     type: category.code,
     label: category.nom,
