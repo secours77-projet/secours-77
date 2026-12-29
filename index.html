@@ -509,11 +509,12 @@ let specialtyConfig = [];
 // CHARGEMENT DES CATEGORIES
 // ==========================================
 
+
 async function loadCategories(){
 
   const {data,error} = await db
     .from("categories_engins")
-    .select("id,nom,code,css,actif,ordre")
+    .select("id,nom,code,css,couleur,actif,ordre")
     .eq("actif",true)
     .order("ordre")
     .order("nom");
@@ -525,15 +526,17 @@ async function loadCategories(){
 
   specialtyConfig = (data || []).map(category => ({
     id: category.id,
-    type: category.code,
+    type: String(category.code).trim().toUpperCase(),
     label: category.nom,
-    css: category.css || "default"
+    css: category.css || "default",
+    couleur: category.couleur || "#687587"
   }));
 
   console.table(specialtyConfig);
 
   return true;
 }
+
 
 
 // ==========================================
@@ -1190,6 +1193,7 @@ async function searchTeams(){
 // AFFICHAGE DES RESULTATS
 // ==========================================
 
+
 function displayResults(data){
 
   const results = document.getElementById("results");
@@ -1217,7 +1221,7 @@ function displayResults(data){
       : "";
 
     const category = specialtyConfig.find(c =>
-      String(c.type).trim().toUpperCase() === type
+      c.type === type
     );
 
     const couleur = category
@@ -1226,15 +1230,16 @@ function displayResults(data){
 
     item.className = "result";
 
-    // Application de la couleur de la catégorie
-    item.style.borderLeft = "5px solid " + couleur;
+    item.style.borderLeft = "7px solid " + couleur;
+    item.style.backgroundColor = couleur + "15";
 
     const title = document.createElement("strong");
-    title.textContent = (index+1) + ". " + team.nom;
 
+    title.textContent = (index+1) + ". " + team.nom;
     title.style.color = couleur;
 
     const details = document.createElement("p");
+
     details.textContent =
       team.distance_km + " km – " +
       team.duree_minutes + " min";
@@ -1246,6 +1251,7 @@ function displayResults(data){
   });
 
 }
+
 
 
 // ==========================================
