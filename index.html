@@ -504,19 +504,49 @@ let addressController = null;
 
 let specialtyConfig = [];
 
-async function loadCategories(){
 
 // ==========================================
-// GESTION ADMINISTRATEUR DES CATEGORIES
+// CHARGEMENT DES CATEGORIES
+// ==========================================
+
+async function loadCategories(){
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("id,nom,code,css,actif,ordre")
+    .eq("actif",true)
+    .order("ordre")
+    .order("nom");
+
+  if(error){
+    console.error("Erreur catégories :",error.message);
+    return false;
+  }
+
+  specialtyConfig = (data || []).map(category => ({
+    id: category.id,
+    type: category.code,
+    label: category.nom,
+    css: category.css || "default"
+  }));
+
+  console.table(specialtyConfig);
+
+  return true;
+}
+
+
+// ==========================================
+// CHARGEMENT ADMINISTRATEUR DES CATEGORIES
 // ==========================================
 
 async function adminLoadCategories(){
 
-  const container = document.getElementById("adminCategories");
+  const container = document.getElementById("categoryList");
 
   if(!container) return;
 
-  container.innerHTML = "Chargement des catégories...";
+  container.textContent = "Chargement...";
 
   const {data,error} = await db
     .from("categories_engins")
@@ -525,96 +555,50 @@ async function adminLoadCategories(){
     .order("nom");
 
   if(error){
-    container.textContent =
-      "Erreur : " + error.message;
+    container.textContent = "Erreur : " + error.message;
     return;
   }
 
   container.innerHTML = "";
 
-  data.forEach(category => {
+  (data || []).forEach(category => {
 
     const item = document.createElement("div");
-    item.className = "admin-item";
+
+    item.style.padding = "12px";
+    item.style.borderBottom = "1px solid #ddd";
 
     const title = document.createElement("strong");
-    title.textContent = category.nom;
 
-    const info = document.createElement("p");
-    info.textContent =
-      "Code : " + category.code +
-      " | Ordre : " + category.ordre;
+    title.textContent =
+      category.nom + " (" + category.code + ")";
 
     const status = document.createElement("p");
+
     status.textContent =
-      category.actif ? "Catégorie active" : "Catégorie inactive";
+      category.actif ? "Active" : "Désactivée";
 
     const edit = document.createElement("button");
+
+    edit.className = "secondary";
     edit.textContent = "Modifier";
 
     edit.onclick = () => editCategory(category);
 
     const toggle = document.createElement("button");
+
+    toggle.className = "secondary";
     toggle.textContent =
-      category.actif ? "Désactiver" : "Activer";
+      category.actif ? "Désactiver" : "Réactiver";
 
-    toggle.onclick = () => toggleCategory(category);
+    toggle.onclick = () =>
+      toggleCategory(category.id,!category.actif);
 
-    item.append(title,info,status,edit,toggle);
+    item.append(title,status,edit,toggle);
 
     container.appendChild(item);
 
   });
-
-}
-
-
-// ==========================================
-// CREATION D'UNE CATEGORIE
-// ==========================================
-
-async function createCategory(){
-
-  const nom = document.getElementById("newCategoryName").value.trim();
-  const code = document.getElementById("newCategoryCode").value.trim().toUpperCase();
-  const css = document.getElementById("newCategoryCss").value.trim();
-  const ordre = Number(document.getElementById("newCategoryOrder").value);
-
-  if(!nom || !code || !css){
-    alert("Veuillez remplir tous les champs.");
-    return;
-  }
-
-  if(!/^[A-Z0-9_-]+$/.test(code)){
-    alert("Le code doit contenir uniquement des lettres, chiffres, tirets ou underscores.");
-    return;
-  }
-
-  const {error} = await db
-    .from("categories_engins")
-    .insert({
-      nom,
-      code,
-      css,
-      ordre,
-      actif:true
-    });
-
-  if(error){
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  document.getElementById("newCategoryName").value = "";
-  document.getElementById("newCategoryCode").value = "";
-  document.getElementById("newCategoryCss").value = "";
-  document.getElementById("newCategoryOrder").value = "0";
-
-  await adminLoadCategories();
-  await loadCategories();
-  renderTeams();
-
-  alert("Catégorie créée avec succès.");
 }
 
 
@@ -624,21 +608,26 @@ async function createCategory(){
 
 async function editCategory(category){
 
-  const nom = prompt("Nom de la catégorie :",category.nom);
+  const nom = prompt("Nom :",category.nom);
   if(nom === null) return;
 
-  const code = prompt("Code technique :",category.code);
+  const code = prompt("Code :",category.code);
   if(code === null) return;
 
   const css = prompt("Classe CSS :",category.css);
   if(css === null) return;
 
-  const ordreInput = prompt("Ordre d'affichage :",category.ordre);
+  const ordreInput = prompt("Ordre :",category.ordre);
   if(ordreInput === null) return;
 
   const ordre = Number(ordreInput);
 
-  if(!nom.trim() || !/^[A-Z0-9_-]+$/i.test(code.trim()) || !css.trim() || !Number.isInteger(ordre)){
+  if(
+    !nom.trim() ||
+    !/^[A-Z0-9_-]+$/i.test(code.trim()) ||
+    !css.trim() ||
+    !Number.isInteger(ordre)
+  ){
     alert("Informations invalides.");
     return;
   }
@@ -658,61 +647,12 @@ async function editCategory(category){
     return;
   }
 
-  await adminLoadCategories();
   await loadCategories();
+  await adminLoadCategories();
   renderTeams();
 
+  alert("Catégorie modifiée.");
 }
-
-
-// ==========================================
-// ACTIVATION / DESACTIVATION
-// ==========================================
-
-async function toggleCategory(category){
-
-  const {error} = await db
-    .from("categories_engins")
-    .update({
-      actif:!category.actif
-    })
-    .eq("id",category.id);
-
-  if(error){
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  await adminLoadCategories();
-  await loadCategories();
-  renderTeams();
-
-}
-
-  const {data,error} = await db
-    .from("categories_engins")
-    .select("id,nom,code,css,actif,ordre")
-    .eq("actif",true)
-    .order("ordre")
-    .order("nom");
-
-  if(error){
-    console.error("Erreur catégories :",error.message);
-    return false;
-  }
-
-  specialtyConfig = (data || []).map(category => ({
-    console.table(specialtyConfig);
-    id: category.id,
-    type: category.code,
-    label: category.nom,
-    css: category.css,
-    couleur: category.couleur || "#687587"
-  }));
-
-  return true;
-}
-
 
 async function loadTeams(){
 
