@@ -1225,8 +1225,8 @@ function displayResults(data){
     );
 
     const couleur = category
-      ? category.couleur
-      : "#687587";
+  ? (category.couleur || "#687587")
+  : "#687587";
 
     item.className = "result";
 
