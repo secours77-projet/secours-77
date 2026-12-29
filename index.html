@@ -705,7 +705,8 @@ async function toggleCategory(category){
     id: category.id,
     type: category.code,
     label: category.nom,
-    css: category.css
+    css: category.css,
+    couleur: category.couleur || "#687587"
   }));
 
   return true;
@@ -1460,7 +1461,7 @@ async function refreshCategoryList(){
 
   const {data,error} = await db
     .from("categories_engins")
-    .select("id,nom,code,css,actif,ordre")
+    .select("id,nom,code,css,couleur,actif,ordre")
     .order("ordre");
 
   if(error){
