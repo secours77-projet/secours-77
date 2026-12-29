@@ -1276,17 +1276,22 @@ function displayResults(data){
       : "";
 
     const category = specialtyConfig.find(c =>
-  String(c.type).trim().toUpperCase() === type
-);
+      String(c.type).trim().toUpperCase() === type
+    );
 
-const colorClass = category
-  ? category.css
-  : "default";
+    const couleur = category
+      ? category.couleur
+      : "#687587";
 
-    item.className = "result " + colorClass;
+    item.className = "result";
+
+    // Application de la couleur de la catégorie
+    item.style.borderLeft = "5px solid " + couleur;
 
     const title = document.createElement("strong");
     title.textContent = (index+1) + ". " + team.nom;
+
+    title.style.color = couleur;
 
     const details = document.createElement("p");
     details.textContent =
