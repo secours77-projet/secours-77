@@ -292,7 +292,23 @@ footer{
   padding:20px;
   font-size:12px;
 }
+/* Couleurs dynamiques des catégories */
 
+.specialty{
+  border-left:5px solid var(--category-color,#687587);
+}
+
+.specialty summary{
+  color:var(--category-color,#243247);
+}
+
+.team input{
+  accent-color:var(--category-color,#2475c7);
+}
+
+.result{
+  border-left:5px solid var(--category-color,#687587);
+}
 @media(max-width:500px){
   .card{padding:15px}
   .teams{grid-template-columns:1fr}
@@ -489,6 +505,189 @@ let addressController = null;
 let specialtyConfig = [];
 
 async function loadCategories(){
+
+// ==========================================
+// GESTION ADMINISTRATEUR DES CATEGORIES
+// ==========================================
+
+async function adminLoadCategories(){
+
+  const container = document.getElementById("adminCategories");
+
+  if(!container) return;
+
+  container.innerHTML = "Chargement des catégories...";
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("id,nom,code,css,actif,ordre")
+    .order("ordre")
+    .order("nom");
+
+  if(error){
+    container.textContent =
+      "Erreur : " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(category => {
+
+    const item = document.createElement("div");
+    item.className = "admin-item";
+
+    const title = document.createElement("strong");
+    title.textContent = category.nom;
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Code : " + category.code +
+      " | Ordre : " + category.ordre;
+
+    const status = document.createElement("p");
+    status.textContent =
+      category.actif ? "Catégorie active" : "Catégorie inactive";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Modifier";
+
+    edit.onclick = () => editCategory(category);
+
+    const toggle = document.createElement("button");
+    toggle.textContent =
+      category.actif ? "Désactiver" : "Activer";
+
+    toggle.onclick = () => toggleCategory(category);
+
+    item.append(title,info,status,edit,toggle);
+
+    container.appendChild(item);
+
+  });
+
+}
+
+
+// ==========================================
+// CREATION D'UNE CATEGORIE
+// ==========================================
+
+async function createCategory(){
+
+  const nom = document.getElementById("newCategoryName").value.trim();
+  const code = document.getElementById("newCategoryCode").value.trim().toUpperCase();
+  const css = document.getElementById("newCategoryCss").value.trim();
+  const ordre = Number(document.getElementById("newCategoryOrder").value);
+
+  if(!nom || !code || !css){
+    alert("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  if(!/^[A-Z0-9_-]+$/.test(code)){
+    alert("Le code doit contenir uniquement des lettres, chiffres, tirets ou underscores.");
+    return;
+  }
+
+  const {error} = await db
+    .from("categories_engins")
+    .insert({
+      nom,
+      code,
+      css,
+      ordre,
+      actif:true
+    });
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  document.getElementById("newCategoryName").value = "";
+  document.getElementById("newCategoryCode").value = "";
+  document.getElementById("newCategoryCss").value = "";
+  document.getElementById("newCategoryOrder").value = "0";
+
+  await adminLoadCategories();
+  await loadCategories();
+  renderTeams();
+
+  alert("Catégorie créée avec succès.");
+}
+
+
+// ==========================================
+// MODIFICATION D'UNE CATEGORIE
+// ==========================================
+
+async function editCategory(category){
+
+  const nom = prompt("Nom de la catégorie :",category.nom);
+  if(nom === null) return;
+
+  const code = prompt("Code technique :",category.code);
+  if(code === null) return;
+
+  const css = prompt("Classe CSS :",category.css);
+  if(css === null) return;
+
+  const ordreInput = prompt("Ordre d'affichage :",category.ordre);
+  if(ordreInput === null) return;
+
+  const ordre = Number(ordreInput);
+
+  if(!nom.trim() || !/^[A-Z0-9_-]+$/i.test(code.trim()) || !css.trim() || !Number.isInteger(ordre)){
+    alert("Informations invalides.");
+    return;
+  }
+
+  const {error} = await db
+    .from("categories_engins")
+    .update({
+      nom:nom.trim(),
+      code:code.trim().toUpperCase(),
+      css:css.trim(),
+      ordre
+    })
+    .eq("id",category.id);
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await adminLoadCategories();
+  await loadCategories();
+  renderTeams();
+
+}
+
+
+// ==========================================
+// ACTIVATION / DESACTIVATION
+// ==========================================
+
+async function toggleCategory(category){
+
+  const {error} = await db
+    .from("categories_engins")
+    .update({
+      actif:!category.actif
+    })
+    .eq("id",category.id);
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await adminLoadCategories();
+  await loadCategories();
+  renderTeams();
+
+}
 
   const {data,error} = await db
     .from("categories_engins")
@@ -1218,11 +1417,46 @@ async function adminLogout(){
 }
 
 
+
 async function showCategoryManager(){
 
   const content = document.getElementById("adminContent");
 
-  content.innerHTML = "<h3>Gestion des catégories</h3>";
+  content.innerHTML = `
+    <h3>Gestion des catégories</h3>
+
+    <h4>Créer une nouvelle catégorie</h4>
+
+    <input id="catNom" type="text"
+      placeholder="Nom de la catégorie">
+
+    <input id="catCode" type="text"
+      placeholder="Code (ex : VLMED)">
+
+    <input id="catCss" type="text"
+      placeholder="Classe CSS (ex : vlmed)">
+
+    <input id="catOrdre" type="number"
+      placeholder="Ordre d'affichage" value="5">
+
+    <button class="primary" onclick="createCategory()">
+      Créer la catégorie
+    </button>
+
+    <hr>
+
+    <h4>Catégories existantes</h4>
+
+    <div id="categoryList">Chargement...</div>
+  `;
+
+  await refreshCategoryList();
+}
+
+
+async function refreshCategoryList(){
+
+  const list = document.getElementById("categoryList");
 
   const {data,error} = await db
     .from("categories_engins")
@@ -1230,30 +1464,107 @@ async function showCategoryManager(){
     .order("ordre");
 
   if(error){
-    content.innerHTML +=
-      "<p>Erreur : " + error.message + "</p>";
+    list.textContent = "Erreur : " + error.message;
     return;
   }
 
-  const list = document.createElement("div");
+  list.innerHTML = "";
 
   data.forEach(category => {
 
     const item = document.createElement("div");
 
-    item.style.padding = "10px";
+    item.style.padding = "12px";
     item.style.borderBottom = "1px solid #ddd";
 
-    item.textContent =
-      category.nom + " (" + category.code + ") - " +
-      (category.actif ? "Active" : "Désactivée");
+    const name = document.createElement("strong");
+
+    name.textContent =
+      category.nom + " (" + category.code + ")";
+
+    const status = document.createElement("p");
+
+    status.textContent =
+      category.actif ? "Active" : "Désactivée";
+
+    const button = document.createElement("button");
+
+    button.className = "secondary";
+
+    button.textContent =
+      category.actif ? "Désactiver" : "Réactiver";
+
+    button.onclick = () =>
+      toggleCategory(category.id,!category.actif);
+
+    item.append(name,status,button);
 
     list.appendChild(item);
 
   });
+}
 
-  content.appendChild(list);
 
+async function createCategory(){
+
+  const nom = document.getElementById("catNom").value.trim();
+  const code = document.getElementById("catCode").value.trim().toUpperCase();
+  const css = document.getElementById("catCss").value.trim().toLowerCase();
+  const ordre = Number(document.getElementById("catOrdre").value);
+
+  if(!nom || !code || !css){
+    alert("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  if(!/^[A-Z0-9_]+$/.test(code)){
+    alert("Le code doit contenir uniquement des lettres, chiffres ou _.");
+    return;
+  }
+
+  if(!/^[a-z0-9_-]+$/.test(css)){
+    alert("La classe CSS contient des caractères interdits.");
+    return;
+  }
+
+  const {error} = await db
+    .from("categories_engins")
+    .insert({
+      nom,
+      code,
+      css,
+      ordre,
+      actif:true
+    });
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Catégorie créée avec succès.");
+
+  await showCategoryManager();
+
+  await loadCategories();
+}
+
+
+async function toggleCategory(id,active){
+
+  const {error} = await db
+    .from("categories_engins")
+    .update({actif:active})
+    .eq("id",id);
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await showCategoryManager();
+
+  await loadCategories();
 }
 
 
