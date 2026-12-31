@@ -510,33 +510,51 @@ let specialtyConfig = [];
 // ==========================================
 
 
+
 async function loadCategories(){
 
-  const {data,error} = await db
-    .from("categories_engins")
-    .select("id,nom,code,css,couleur,actif,ordre")
-    .eq("actif",true)
-    .order("ordre")
-    .order("nom");
+  const status = document.getElementById("status");
 
-  if(error){
-    console.error("Erreur catégories :",error.message);
+  status.textContent = "Test de connexion aux catégories...";
+
+  try {
+
+    const {data,error} = await db
+      .from("categories_engins")
+      .select("id,nom,code,css,couleur,actif,ordre")
+      .eq("actif",true)
+      .order("ordre")
+      .order("nom");
+
+    if(error){
+      console.error("ERREUR CATEGORIES :",error);
+      status.textContent =
+        "Erreur catégories : " + error.message;
+      return false;
+    }
+
+    specialtyConfig = (data || []).map(category => ({
+      id: category.id,
+      type: String(category.code).trim().toUpperCase(),
+      label: category.nom,
+      css: category.css || "default",
+      couleur: category.couleur || "#687587"
+    }));
+
+    console.log("Catégories chargées :",specialtyConfig);
+
+    return true;
+
+  } catch(error) {
+
+    console.error("ERREUR :",error);
+
+    status.textContent =
+      "Erreur de connexion : " + error.message;
+
     return false;
   }
-
-  specialtyConfig = (data || []).map(category => ({
-    id: category.id,
-    type: String(category.code).trim().toUpperCase(),
-    label: category.nom,
-    css: category.css || "default",
-    couleur: category.couleur || "#687587"
-  }));
-
-  console.table(specialtyConfig);
-
-  return true;
 }
-
 
 
 // ==========================================
