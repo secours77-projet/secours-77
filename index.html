@@ -609,98 +609,125 @@ async function adminLoadCategories(){
 // MODIFICATION D'UNE CATEGORIE
 // ==========================================
 
+
 async function editCategory(category){
 
-  const nom = prompt("Nom :",category.nom);
-  if(nom === null) return;
+  const content = document.getElementById("adminContent");
 
-  const code = prompt("Code :",category.code);
-  if(code === null) return;
+  content.innerHTML = `
+    <h3>Modifier une catégorie</h3>
 
-  const css = prompt("Classe CSS :",category.css);
-  if(css === null) return;
+    <label>Nom</label>
+    <input id="editCatNom" type="text">
 
-  const ordreInput = prompt("Ordre :",category.ordre);
-  if(ordreInput === null) return;
+    <label>Code</label>
+    <input id="editCatCode" type="text">
 
+    <label>Classe CSS</label>
+    <input id="editCatCss" type="text">
+
+    <label>Couleur</label>
+    <input id="editCatCouleur" type="color"
+      style="width:100%;height:45px;margin:8px 0">
+
+    <label>Ordre d'affichage</label>
+    <input id="editCatOrdre" type="number">
+
+    <button class="primary" id="saveCategoryButton">
+      Enregistrer les modifications
+    </button>
+
+    <button class="secondary" onclick="showCategoryManager()">
+      Annuler
+    </button>
+  `;
+
+  document.getElementById("editCatNom").value = category.nom;
+  document.getElementById("editCatCode").value = category.code;
+  document.getElementById("editCatCss").value = category.css;
+  document.getElementById("editCatCouleur").value =
+    /^#[0-9a-f]{6}$/i.test(category.couleur || "")
+      ? category.couleur
+      : "#687587";
+
+  document.getElementById("editCatOrdre").value = category.ordre;
+
+  document.getElementById("saveCategoryButton").onclick =
+    () => saveCategory(category.id);
+
+}
+
+async function saveCategory(id){
+
+  const nom = document.getElementById("editCatNom").value.trim();
+  const code = document.getElementById("editCatCode").value.trim().toUpperCase();
+  const css = document.getElementById("editCatCss").value.trim().toLowerCase();
+  const couleur = document.getElementById("editCatCouleur").value;
+  const ordreInput = document.getElementById("editCatOrdre").value;
   const ordre = Number(ordreInput);
 
-  if(
-    !nom.trim() ||
-    !/^[A-Z0-9_-]+$/i.test(code.trim()) ||
-    !css.trim() ||
-    !Number.isInteger(ordre)
-  ){
-    alert("Informations invalides.");
+  if(!nom || !code || !css || ordreInput === ""){
+
+    alert("Veuillez remplir tous les champs.");
+
     return;
   }
+
+  if(!/^[A-Z0-9_-]+$/.test(code)){
+
+    alert("Code invalide.");
+
+    return;
+  }
+
+  if(!/^[a-z0-9_-]+$/.test(css)){
+
+    alert("Classe CSS invalide.");
+
+    return;
+  }
+
+  if(!Number.isInteger(ordre)){
+
+    alert("L'ordre doit être un nombre entier.");
+
+    return;
+  }
+
+  const button = document.getElementById("saveCategoryButton");
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
 
   const {error} = await db
     .from("categories_engins")
     .update({
-      nom:nom.trim(),
-      code:code.trim().toUpperCase(),
-      css:css.trim(),
+      nom,
+      code,
+      css,
+      couleur,
       ordre
     })
-    .eq("id",category.id);
+    .eq("id",id);
 
   if(error){
+
     alert("Erreur : " + error.message);
+
+    button.disabled = false;
+    button.textContent = "Enregistrer les modifications";
+
     return;
   }
 
   await loadCategories();
-  await adminLoadCategories();
-  renderTeams();
+  await loadTeams();
+  await showCategoryManager();
 
-  alert("Catégorie modifiée.");
+  alert("Catégorie modifiée avec succès.");
+
 }
 
-async function loadTeams(){
-
-  const status = document.getElementById("status");
-
-  status.textContent =
-    "Chargement des catégories...";
-
-  const categoriesLoaded = await loadCategories();
-
-  if(!categoriesLoaded){
-    status.textContent =
-      "Erreur de chargement des catégories.";
-    return;
-  }
-
-  status.textContent =
-    "Chargement des bases médicales...";
-
-  const {data,error} = await db
-    .from("bases")
-    .select("id,nom,type,ville,latitude,longitude,actif")
-    .eq("actif",true)
-    .order("type")
-    .order("nom");
-
-  if(error){
-
-    status.textContent =
-      "Erreur Supabase : " + error.message;
-
-    return;
-  }
-
-  teams = data || [];
-
-  status.textContent =
-    teams.length + " bases médicales chargées.";
-
-  renderTeams();
-
-  updateSelectionCount();
-}
-
-  
 
 
 // ==========================================
@@ -1371,6 +1398,7 @@ async function adminLogout(){
 
 
 
+
 async function showCategoryManager(){
 
   const content = document.getElementById("adminContent");
@@ -1380,17 +1408,24 @@ async function showCategoryManager(){
 
     <h4>Créer une nouvelle catégorie</h4>
 
+    <label>Nom de la catégorie</label>
     <input id="catNom" type="text"
-      placeholder="Nom de la catégorie">
+      placeholder="Ex : Véhicule léger médicalisé">
 
+    <label>Code</label>
     <input id="catCode" type="text"
-      placeholder="Code (ex : VLMED)">
+      placeholder="Ex : VLMED">
 
+    <label>Classe CSS</label>
     <input id="catCss" type="text"
-      placeholder="Classe CSS (ex : vlmed)">
+      placeholder="Ex : vlmed">
 
-    <input id="catOrdre" type="number"
-      placeholder="Ordre d'affichage" value="5">
+    <label>Couleur de la catégorie</label>
+    <input id="catCouleur" type="color" value="#2475c7"
+      style="width:100%;height:45px;margin:8px 0">
+
+    <label>Ordre d'affichage</label>
+    <input id="catOrdre" type="number" value="5">
 
     <button class="primary" onclick="createCategory()">
       Créer la catégorie
@@ -1411,10 +1446,15 @@ async function refreshCategoryList(){
 
   const list = document.getElementById("categoryList");
 
+  if(!list) return;
+
+  list.textContent = "Chargement...";
+
   const {data,error} = await db
     .from("categories_engins")
     .select("id,nom,code,css,couleur,actif,ordre")
-    .order("ordre");
+    .order("ordre")
+    .order("nom");
 
   if(error){
     list.textContent = "Erreur : " + error.message;
@@ -1423,60 +1463,135 @@ async function refreshCategoryList(){
 
   list.innerHTML = "";
 
+  if(!data || !data.length){
+    list.textContent = "Aucune catégorie enregistrée.";
+    return;
+  }
+
   data.forEach(category => {
 
     const item = document.createElement("div");
 
-    item.style.padding = "12px";
-    item.style.borderBottom = "1px solid #ddd";
+    item.style.cssText = `
+      padding:15px;
+      margin:12px 0;
+      border:1px solid #dce2e9;
+      border-left:6px solid ${category.couleur || "#687587"};
+      border-radius:9px;
+      background:#f9fafc;
+    `;
 
-    const name = document.createElement("strong");
+    const title = document.createElement("strong");
 
-    name.textContent =
+    title.textContent =
       category.nom + " (" + category.code + ")";
+
+    title.style.color = category.couleur || "#17365d";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Classe CSS : " + category.css +
+      " – Ordre : " + category.ordre;
+
+    details.style.fontSize = "13px";
+    details.style.color = "#687587";
+
+    const color = document.createElement("p");
+
+    color.textContent =
+      "Couleur : " + (category.couleur || "Non définie");
+
+    color.style.fontSize = "13px";
 
     const status = document.createElement("p");
 
     status.textContent =
-      category.actif ? "Active" : "Désactivée";
+      category.actif ? "● Active" : "● Désactivée";
 
-    const button = document.createElement("button");
+    status.style.color =
+      category.actif ? "#299b58" : "#d83b3b";
 
-    button.className = "secondary";
+    status.style.fontWeight = "bold";
 
-    button.textContent =
+    const actions = document.createElement("div");
+
+    actions.style.cssText = `
+      display:flex;
+      flex-wrap:wrap;
+      gap:5px;
+      margin-top:10px;
+    `;
+
+    const edit = document.createElement("button");
+
+    edit.className = "primary";
+    edit.textContent = "Modifier";
+
+    edit.onclick = () => editCategory(category);
+
+    const toggle = document.createElement("button");
+
+    toggle.className = "secondary";
+
+    toggle.textContent =
       category.actif ? "Désactiver" : "Réactiver";
 
-    button.onclick = () =>
+    toggle.onclick = () =>
       toggleCategory(category.id,!category.actif);
 
-    item.append(name,status,button);
+    actions.append(edit,toggle);
+
+    item.append(title,details,color,status,actions);
 
     list.appendChild(item);
 
   });
+
 }
 
 
 async function createCategory(){
 
   const nom = document.getElementById("catNom").value.trim();
-  const code = document.getElementById("catCode").value.trim().toUpperCase();
-  const css = document.getElementById("catCss").value.trim().toLowerCase();
-  const ordre = Number(document.getElementById("catOrdre").value);
 
-  if(!nom || !code || !css){
+  const code = document.getElementById("catCode")
+    .value.trim().toUpperCase();
+
+  const css = document.getElementById("catCss")
+    .value.trim().toLowerCase();
+
+  const couleur = document.getElementById("catCouleur").value;
+
+  const ordreInput = document.getElementById("catOrdre").value;
+
+  const ordre = Number(ordreInput);
+
+  if(!nom || !code || !css || ordreInput === ""){
+
     alert("Veuillez remplir tous les champs.");
+
     return;
   }
 
-  if(!/^[A-Z0-9_]+$/.test(code)){
-    alert("Le code doit contenir uniquement des lettres, chiffres ou _.");
+  if(!/^[A-Z0-9_-]+$/.test(code)){
+
+    alert("Code invalide.");
+
     return;
   }
 
   if(!/^[a-z0-9_-]+$/.test(css)){
-    alert("La classe CSS contient des caractères interdits.");
+
+    alert("Classe CSS invalide.");
+
+    return;
+  }
+
+  if(!Number.isInteger(ordre)){
+
+    alert("Ordre invalide.");
+
     return;
   }
 
@@ -1486,22 +1601,25 @@ async function createCategory(){
       nom,
       code,
       css,
+      couleur,
       ordre,
       actif:true
     });
 
   if(error){
+
     alert("Erreur : " + error.message);
+
     return;
   }
 
-  alert("Catégorie créée avec succès.");
-
+  await loadCategories();
+  await loadTeams();
   await showCategoryManager();
 
-  await loadCategories();
-}
+  alert("Catégorie créée avec succès.");
 
+}
 
 async function toggleCategory(id,active){
 
