@@ -1521,46 +1521,637 @@ async function toggleCategory(id,active){
 }
 
 
+
+// ==========================================
+// GESTION ADMINISTRATEUR DES ENGINS
+// ==========================================
+
+
 async function showTeamManager(){
 
   const content = document.getElementById("adminContent");
 
-  content.innerHTML = "<h3>Gestion des engins</h3>";
+  content.innerHTML = `
+    <h3>Gestion des engins</h3>
+
+    <h4>Créer un nouvel engin</h4>
+
+    <label>Nom de l'engin</label>
+    <input id="teamNom" type="text"
+      placeholder="Ex : SMUR Melun">
+
+    <label>Catégorie</label>
+    <select id="teamType">
+      <option value="">Choisir une catégorie</option>
+    </select>
+
+    <label>Ville</label>
+    <input id="teamVille" type="text"
+      placeholder="Ville">
+
+    <label>Adresse</label>
+    <input id="teamAdresse" type="text"
+      placeholder="Adresse de la base">
+
+    <label>Latitude</label>
+    <input id="teamLatitude" type="number"
+      step="any" placeholder="Latitude">
+
+    <label>Longitude</label>
+    <input id="teamLongitude" type="number"
+      step="any" placeholder="Longitude">
+
+    <button class="primary" onclick="createTeam()">
+      Créer l'engin
+    </button>
+
+    <hr>
+
+    <h4>Engins existants</h4>
+
+    <div id="teamList">Chargement...</div>
+  `;
+
+  await loadTeamCategories();
+  await refreshTeamList();
+}
+
+
+// ==========================================
+// CHARGEMENT DES CATEGORIES
+// ==========================================
+
+async function loadTeamCategories(){
+
+  const select = document.getElementById("teamType");
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("nom,code")
+    .eq("actif",true)
+    .order("ordre");
+
+  if(error){
+    alert("Erreur catégories : " + error.message);
+    return;
+  }
+
+  data.forEach(category => {
+
+    const option = document.createElement("option");
+
+    option.value = category.code;
+    option.textContent = category.nom;
+
+    select.appendChild(option);
+
+  });
+}
+
+
+// ==========================================
+// CREATION D'UN ENGIN
+// ==========================================
+
+async function createTeam(){
+
+  const nom = document.getElementById("teamNom").value.trim();
+  const type = document.getElementById("teamType").value;
+  const ville = document.getElementById("teamVille").value.trim();
+  const adresse = document.getElementById("teamAdresse").value.trim();
+
+  const latitudeInput = document.getElementById("teamLatitude").value;
+  const longitudeInput = document.getElementById("teamLongitude").value;
+
+  const latitude = latitudeInput === "" ? null : Number(latitudeInput);
+  const longitude = longitudeInput === "" ? null : Number(longitudeInput);
+
+  if(!nom || !type || !ville || !adresse){
+    alert("Veuillez remplir le nom, la catégorie, la ville et l'adresse.");
+    return;
+  }
+
+  if(
+    (latitude === null) !== (longitude === null) ||
+    (latitude !== null && (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 || latitude > 90 ||
+      longitude < -180 || longitude > 180
+    ))
+  ){
+    alert("Coordonnées GPS invalides.");
+    return;
+  }
+
+  const {error} = await db
+    .from("bases")
+    .insert({
+      nom,
+      type,
+      ville,
+      adresse,
+      latitude,
+      longitude,
+      actif:true,
+      adresse_verifiee:false
+    });
+
+  if(error){
+    alert("Erreur création : " + error.message);
+    return;
+  }
+
+  alert("Engin créé avec succès.");
+
+  await loadTeams();
+  await refreshTeamList();
+}
+
+
+// ==========================================
+// AFFICHAGE DES ENGINS
+// ==========================================
+
+
+async function refreshTeamList(){
+
+  const list = document.getElementById("teamList");
+
+  if(!list) return;
+
+  list.textContent = "Chargement des engins...";
 
   const {data,error} = await db
     .from("bases")
-    .select("id,nom,type,ville,actif")
+    .select("id,nom,type,ville,adresse,latitude,longitude,actif")
     .order("type")
     .order("nom");
 
   if(error){
-    content.innerHTML +=
-      "<p>Erreur : " + error.message + "</p>";
+    list.textContent = "Erreur : " + error.message;
     return;
   }
 
-  const list = document.createElement("div");
+  list.innerHTML = "";
+
+  if(!data || !data.length){
+    list.textContent = "Aucun engin enregistré.";
+    return;
+  }
 
   data.forEach(team => {
 
     const item = document.createElement("div");
 
-    item.style.padding = "10px";
-    item.style.borderBottom = "1px solid #ddd";
+    item.style.cssText = `
+      padding:16px;
+      margin:12px 0;
+      border:1px solid #dce2e9;
+      border-left:5px solid #2475c7;
+      border-radius:9px;
+      background:#f9fafc;
+    `;
 
-    item.textContent =
-      team.nom + " - " +
-      team.type + " - " +
-      team.ville + " - " +
-      (team.actif ? "Actif" : "Désactivé");
+    const title = document.createElement("strong");
+
+    title.textContent = team.nom;
+    title.style.cssText = `
+      display:block;
+      font-size:16px;
+      color:#17365d;
+      margin-bottom:7px;
+    `;
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      team.type + " – " +
+      team.ville + " – " +
+      (team.adresse || "Adresse non renseignée");
+
+    details.style.cssText = `
+      margin:5px 0;
+      font-size:14px;
+      color:#536174;
+    `;
+
+    const gps = document.createElement("p");
+
+    gps.textContent =
+      "GPS : " +
+      (team.latitude ?? "Non renseignée") +
+      " / " +
+      (team.longitude ?? "Non renseignée");
+
+    gps.style.cssText = `
+      margin:5px 0;
+      font-size:12px;
+      color:#718096;
+    `;
+
+    const status = document.createElement("p");
+
+    status.textContent =
+      team.actif ? "● Actif" : "● Désactivé";
+
+    status.style.color =
+      team.actif ? "#299b58" : "#d83b3b";
+
+    status.style.fontWeight = "bold";
+    status.style.fontSize = "13px";
+
+    const actions = document.createElement("div");
+
+    actions.style.cssText = `
+      display:flex;
+      flex-wrap:wrap;
+      gap:5px;
+      margin-top:12px;
+    `;
+
+    const edit = document.createElement("button");
+
+    edit.className = "primary";
+    edit.textContent = "Modifier";
+
+    edit.onclick = () => editTeam(team);
+
+    const toggle = document.createElement("button");
+
+    toggle.className = "secondary";
+
+    toggle.textContent =
+      team.actif ? "Désactiver" : "Réactiver";
+
+    toggle.onclick = () =>
+      toggleTeam(team.id,!team.actif);
+
+    const remove = document.createElement("button");
+
+    remove.className = "secondary";
+    remove.textContent = "Supprimer";
+
+    remove.onclick = () =>
+      deleteTeam(team.id,team.nom);
+
+    actions.append(edit,toggle,remove);
+
+    item.append(
+      title,
+      details,
+      gps,
+      status,
+      actions
+    );
 
     list.appendChild(item);
 
   });
 
-  content.appendChild(list);
+}
+
+
+// ==========================================
+// MODIFICATION D'UN ENGIN
+// ==========================================
+
+
+async function editTeam(team){
+
+  const content = document.getElementById("adminContent");
+
+  content.innerHTML = `
+    <h3>Modifier un engin</h3>
+
+    <div class="card">
+
+      <label>Nom de l'engin</label>
+      <input id="editTeamNom" type="text">
+
+      <label>Catégorie</label>
+      <select id="editTeamType">
+        <option value="">Chargement...</option>
+      </select>
+
+      <label>Ville</label>
+      <input id="editTeamVille" type="text">
+
+      <label>Adresse</label>
+      <input id="editTeamAdresse" type="text">
+
+      <label>Latitude</label>
+      <input id="editTeamLatitude" type="number" step="any">
+
+      <label>Longitude</label>
+      <input id="editTeamLongitude" type="number" step="any">
+
+      <button class="primary" id="saveTeamButton">
+        Enregistrer les modifications
+      </button>
+
+      <button class="secondary" onclick="showTeamManager()">
+        Annuler
+      </button>
+
+    </div>
+  `;
+
+  const select = document.getElementById("editTeamType");
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("nom,code")
+    .eq("actif",true)
+    .order("ordre");
+
+  if(error){
+    alert("Erreur chargement catégories : " + error.message);
+    return;
+  }
+
+  select.innerHTML = "";
+
+  data.forEach(category => {
+
+    const option = document.createElement("option");
+
+    option.value = category.code;
+    option.textContent = category.nom;
+
+    select.appendChild(option);
+
+  });
+
+  document.getElementById("editTeamNom").value = team.nom;
+  document.getElementById("editTeamType").value = team.type;
+  document.getElementById("editTeamVille").value = team.ville;
+  document.getElementById("editTeamAdresse").value = team.adresse || "";
+
+  document.getElementById("editTeamLatitude").value =
+    team.latitude ?? "";
+
+  document.getElementById("editTeamLongitude").value =
+    team.longitude ?? "";
+
+  document.getElementById("saveTeamButton").onclick =
+    async () => {
+
+      const nom = document.getElementById("editTeamNom").value.trim();
+      const type = document.getElementById("editTeamType").value;
+      const ville = document.getElementById("editTeamVille").value.trim();
+      const adresse = document.getElementById("editTeamAdresse").value.trim();
+
+      const latInput = document.getElementById("editTeamLatitude").value;
+      const lonInput = document.getElementById("editTeamLongitude").value;
+
+      const latitude = latInput === "" ? null : Number(latInput);
+      const longitude = lonInput === "" ? null : Number(lonInput);
+
+      if(!nom || !type || !ville || !adresse){
+        alert("Veuillez remplir tous les champs obligatoires.");
+        return;
+      }
+
+      if(
+        (latitude === null) !== (longitude === null) ||
+        (latitude !== null && (
+          !Number.isFinite(latitude) ||
+          !Number.isFinite(longitude) ||
+          latitude < -90 || latitude > 90 ||
+          longitude < -180 || longitude > 180
+        ))
+      ){
+        alert("Coordonnées GPS invalides.");
+        return;
+      }
+
+      const button = document.getElementById("saveTeamButton");
+
+      button.disabled = true;
+      button.textContent = "Enregistrement...";
+
+      const {error} = await db
+        .from("bases")
+        .update({
+          nom,
+          type,
+          ville,
+          adresse,
+          latitude,
+          longitude,
+          adresse_verifiee:false
+        })
+        .eq("id",team.id);
+
+      if(error){
+        alert("Erreur : " + error.message);
+        button.disabled = false;
+        button.textContent = "Enregistrer les modifications";
+        return;
+      }
+
+      alert("Engin modifié avec succès.");
+
+      await loadTeams();
+      await showTeamManager();
+
+    };
 
 }
+
+async function editTeam(team){
+
+  const content = document.getElementById("adminContent");
+
+  content.innerHTML = `
+    <h3>Modifier un engin</h3>
+
+    <div class="card">
+
+      <label>Nom de l'engin</label>
+      <input id="editTeamNom" type="text">
+
+      <label>Catégorie</label>
+      <select id="editTeamType">
+        <option value="">Chargement...</option>
+      </select>
+
+      <label>Ville</label>
+      <input id="editTeamVille" type="text">
+
+      <label>Adresse</label>
+      <input id="editTeamAdresse" type="text">
+
+      <label>Latitude</label>
+      <input id="editTeamLatitude" type="number" step="any">
+
+      <label>Longitude</label>
+      <input id="editTeamLongitude" type="number" step="any">
+
+      <button class="primary" id="saveTeamButton">
+        Enregistrer les modifications
+      </button>
+
+      <button class="secondary" onclick="showTeamManager()">
+        Annuler
+      </button>
+
+    </div>
+  `;
+
+  const select = document.getElementById("editTeamType");
+
+  const {data,error} = await db
+    .from("categories_engins")
+    .select("nom,code")
+    .eq("actif",true)
+    .order("ordre");
+
+  if(error){
+    alert("Erreur chargement catégories : " + error.message);
+    return;
+  }
+
+  select.innerHTML = "";
+
+  data.forEach(category => {
+
+    const option = document.createElement("option");
+
+    option.value = category.code;
+    option.textContent = category.nom;
+
+    select.appendChild(option);
+
+  });
+
+  document.getElementById("editTeamNom").value = team.nom;
+  document.getElementById("editTeamType").value = team.type;
+  document.getElementById("editTeamVille").value = team.ville;
+  document.getElementById("editTeamAdresse").value = team.adresse || "";
+
+  document.getElementById("editTeamLatitude").value =
+    team.latitude ?? "";
+
+  document.getElementById("editTeamLongitude").value =
+    team.longitude ?? "";
+
+  document.getElementById("saveTeamButton").onclick =
+    async () => {
+
+      const nom = document.getElementById("editTeamNom").value.trim();
+      const type = document.getElementById("editTeamType").value;
+      const ville = document.getElementById("editTeamVille").value.trim();
+      const adresse = document.getElementById("editTeamAdresse").value.trim();
+
+      const latInput = document.getElementById("editTeamLatitude").value;
+      const lonInput = document.getElementById("editTeamLongitude").value;
+
+      const latitude = latInput === "" ? null : Number(latInput);
+      const longitude = lonInput === "" ? null : Number(lonInput);
+
+      if(!nom || !type || !ville || !adresse){
+        alert("Veuillez remplir tous les champs obligatoires.");
+        return;
+      }
+
+      if(
+        (latitude === null) !== (longitude === null) ||
+        (latitude !== null && (
+          !Number.isFinite(latitude) ||
+          !Number.isFinite(longitude) ||
+          latitude < -90 || latitude > 90 ||
+          longitude < -180 || longitude > 180
+        ))
+      ){
+        alert("Coordonnées GPS invalides.");
+        return;
+      }
+
+      const button = document.getElementById("saveTeamButton");
+
+      button.disabled = true;
+      button.textContent = "Enregistrement...";
+
+      const {error} = await db
+        .from("bases")
+        .update({
+          nom,
+          type,
+          ville,
+          adresse,
+          latitude,
+          longitude,
+          adresse_verifiee:false
+        })
+        .eq("id",team.id);
+
+      if(error){
+        alert("Erreur : " + error.message);
+        button.disabled = false;
+        button.textContent = "Enregistrer les modifications";
+        return;
+      }
+
+      alert("Engin modifié avec succès.");
+
+      await loadTeams();
+      await showTeamManager();
+
+    };
+
+}
+
+
+// ==========================================
+// ACTIVATION / DESACTIVATION
+// ==========================================
+
+async function toggleTeam(id,active){
+
+  const {error} = await db
+    .from("bases")
+    .update({actif:active})
+    .eq("id",id);
+
+  if(error){
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await loadTeams();
+  await refreshTeamList();
+}
+
+
+// ==========================================
+// SUPPRESSION DEFINITIVE
+// ==========================================
+
+async function deleteTeam(id,nom){
+
+  if(!confirm(
+    "Attention : supprimer définitivement " +
+    nom + " ?"
+  )) return;
+
+  const {error} = await db
+    .from("bases")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Erreur suppression : " + error.message);
+    return;
+  }
+
+  alert("Engin supprimé.");
+
+  await loadTeams();
+  await refreshTeamList();
+}
+
 
 
 
