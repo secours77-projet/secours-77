@@ -975,6 +975,7 @@ addressInput.addEventListener("input",() => {
 });
 
 
+
 async function searchAddresses(query){
 
   if(addressController){
@@ -990,7 +991,7 @@ async function searchAddresses(query){
     );
 
     url.searchParams.set("q",query);
-    url.searchParams.set("limit","6");
+    url.searchParams.set("limit","20");
     url.searchParams.set("autocomplete","1");
 
     const response = await fetch(url,{
@@ -1005,7 +1006,14 @@ async function searchAddresses(query){
 
     if(addressInput.value.trim() !== query)return;
 
-    displaySuggestions(data.features || []);
+    // Conservation des adresses de Seine-et-Marne uniquement
+    const features77 = (data.features || [])
+      .filter(feature =>
+        String(feature.properties.postcode || "").startsWith("77")
+      )
+      .slice(0,6);
+
+    displaySuggestions(features77);
 
   }catch(error){
 
@@ -1101,6 +1109,30 @@ document.addEventListener("click",event => {
 // CALCUL DES ITINERAIRES
 // ==========================================
 
+async function checkAddress77(address){
+
+  const url = new URL(
+    "https://api-adresse.data.gouv.fr/search/"
+  );
+
+  url.searchParams.set("q",address);
+  url.searchParams.set("limit","10");
+  url.searchParams.set("autocomplete","0");
+
+  const response = await fetch(url);
+
+  if(!response.ok){
+    throw new Error("Impossible de vérifier le département.");
+  }
+
+  const data = await response.json();
+
+  return (data.features || []).some(feature =>
+    String(feature.properties.postcode || "").startsWith("77")
+  );
+
+}
+
 async function searchTeams(){
 
   const button = document.getElementById("searchButton");
@@ -1124,6 +1156,31 @@ async function searchTeams(){
 
     results.textContent =
       "Veuillez saisir une adresse.";
+
+    return;
+  }
+
+  // Vérification du département de l'adresse
+
+  results.textContent =
+    "Vérification de l'adresse en Seine-et-Marne...";
+
+  try{
+
+    const isIn77 = await checkAddress77(address);
+
+    if(!isIn77){
+
+      results.textContent =
+        "Cette adresse ne semble pas située en Seine-et-Marne (77). Veuillez saisir une adresse du département.";
+
+      return;
+    }
+
+  }catch(error){
+
+    results.textContent =
+      "Impossible de vérifier l'adresse : " + error.message;
 
     return;
   }
