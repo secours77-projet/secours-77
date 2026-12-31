@@ -2292,10 +2292,86 @@ async function deleteTeam(id,nom){
 
 
 // ==========================================
+// CHARGEMENT DES ENGINS DEPUIS SUPABASE
+// ==========================================
+
+async function loadTeams(){
+
+  const status = document.getElementById("status");
+
+  status.textContent = "Chargement des engins...";
+
+  try {
+
+    const {data,error} = await db
+      .from("bases")
+      .select("id,nom,type,ville,adresse,latitude,longitude,actif")
+      .eq("actif",true)
+      .order("nom");
+
+    if(error){
+
+      console.error("ERREUR CHARGEMENT ENGINS :",error);
+
+      status.textContent =
+        "Erreur chargement des engins : " + error.message;
+
+      return false;
+    }
+
+    teams = data || [];
+
+    renderTeams();
+
+    updateSelectionCount();
+
+    status.textContent =
+      teams.length + " engin(s) actif(s) chargé(s).";
+
+    console.log("Engins chargés :",teams);
+
+    return true;
+
+  } catch(error) {
+
+    console.error("ERREUR :",error);
+
+    status.textContent =
+      "Erreur de connexion : " + error.message;
+
+    return false;
+
+  }
+
+}
+
+
+// ==========================================
 // DEMARRAGE DU SITE
 // ==========================================
 
-loadTeams();
+async function initSite(){
+
+  const status = document.getElementById("status");
+
+  status.textContent = "Connexion à la base de données...";
+
+  const categoriesLoaded = await loadCategories();
+
+  if(!categoriesLoaded){
+
+    status.textContent =
+      "Impossible de charger les catégories.";
+
+    return;
+  }
+
+  await loadTeams();
+
+}
+
+initSite();
+
 
 </script>
 
