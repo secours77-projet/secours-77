@@ -6,314 +6,330 @@
 <title>SECOURS 77</title>
 
 <style>
-*{box-sizing:border-box}
 
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f4f8;
-  color:#243247;
+* {
+  box-sizing: border-box;
 }
 
-header{
-  background:#17365d;
-  color:white;
-  padding:25px 18px;
-  text-align:center;
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #edf2f7;
+  color: #243247;
 }
 
-header h1{
-  margin:0;
-  font-size:30px;
-  letter-spacing:2px;
+/* EN-TÊTE */
+
+header {
+  background: linear-gradient(120deg, #102b4c, #1d4772);
+  color: white;
+  padding: 22px 35px;
+  box-shadow: 0 3px 12px #00000018;
 }
 
-header p{margin:8px 0 0}
-
-main{
-  max-width:950px;
-  margin:22px auto;
-  padding:0 14px;
+header h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 2px;
 }
 
-.card{
-  background:white;
-  border-radius:12px;
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 2px 9px #00000012;
+header p {
+  margin: 6px 0 0;
+  color: #d3e2f1;
 }
 
-h2{
-  font-size:19px;
-  margin-top:0;
-  color:#17365d;
+/* CONTENEUR */
+
+main {
+  max-width: 1500px;
+  margin: 28px auto;
+  padding: 0 25px;
 }
 
-button{
-  border:0;
-  border-radius:7px;
-  padding:11px 14px;
-  font-size:14px;
-  cursor:pointer;
-  margin:3px;
+/* CARTES */
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 14px #17365d0d;
+  border: 1px solid #e0e7ef;
 }
 
-button:disabled{
-  opacity:.5;
-  cursor:wait;
+h2 {
+  font-size: 19px;
+  margin: 0 0 17px;
+  color: #17365d;
 }
 
-.primary{
-  background:#17365d;
-  color:white;
+h3 {
+  color: #17365d;
 }
 
-.secondary{
-  background:#e5eaf1;
-  color:#243247;
+.small {
+  font-size: 13px;
+  color: #718096;
 }
 
-.small{
-  font-size:13px;
-  color:#687587;
+/* STATUT */
+
+#status {
+  padding: 12px 15px;
+  background: #edf4fa;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 18px;
 }
 
-#status{
-  padding:10px;
-  background:#eef3f8;
-  border-radius:7px;
-  font-size:13px;
-  margin-bottom:14px;
+/* BOUTONS */
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 3px;
+  transition: .2s;
 }
 
-/* Menus des spécialités */
-
-.global-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:5px;
-  margin:12px 0 16px;
+button:hover {
+  filter: brightness(.94);
 }
 
-.specialty{
-  border:1px solid #dce2e9;
-  border-radius:9px;
-  margin:10px 0;
-  overflow:hidden;
+button:disabled {
+  opacity: .5;
+  cursor: wait;
 }
 
-.specialty summary{
-  cursor:pointer;
-  list-style:none;
-  padding:15px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  font-weight:bold;
+.primary {
+  background: #173f68;
+  color: white;
 }
 
-.specialty summary::-webkit-details-marker{
-  display:none;
+.secondary {
+  background: #e8eef5;
+  color: #243247;
 }
 
-.specialty summary:after{
-  content:"＋";
-  font-size:19px;
-  color:#687587;
+/* ZONE DES DEUX COLONNES */
+
+.search-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
 }
 
-.specialty[open] summary:after{
-  content:"−";
+/* ADRESSE */
+
+.address-wrapper {
+  position: relative;
 }
 
-.specialty.smur{
-  border-left:5px solid #2475c7;
+input[type=text] {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ccd6e2;
+  border-radius: 8px;
+  font-size: 15px;
+  margin: 8px 0;
+  outline: none;
 }
 
-.specialty.vli,
-.specialty.vlm{
-  border-left:5px solid #d83b3b;
+input[type=text]:focus {
+  border-color: #2475c7;
+  box-shadow: 0 0 0 3px #2475c71a;
 }
 
-.specialty.vlinfc{
-  border-left:5px solid #299b58;
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: white;
+  border: 1px solid #ccd3dc;
+  border-radius: 7px;
+  box-shadow: 0 4px 12px #00000015;
+  overflow: hidden;
 }
 
-.smur summary{color:#2475c7}
-.vli summary,.vlm summary{color:#d83b3b}
-.vlinfc summary{color:#299b58}
-
-.specialty-content{
-  padding:5px 12px 14px;
+.suggestion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border-radius: 0;
+  padding: 13px;
+  margin: 0;
+  border-bottom: 1px solid #eee;
 }
 
-.specialty-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:5px;
-  margin-bottom:12px;
+[hidden] {
+  display: none !important;
 }
 
-.specialty-actions button{
-  font-size:12px;
-  padding:8px 10px;
+/* PANNEAU DES ENGINS */
+
+.teams-panel {
+  background: white;
+  border: 1px solid #e0e7ef;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px #17365d0d;
 }
 
-/* Cases des engins */
-
-.teams{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:9px;
+.teams-panel summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 23px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  color: #17365d;
 }
 
-.team{
-  min-height:46px;
-  padding:10px;
-  border:1px solid #ddd;
-  border-radius:7px;
-  display:flex;
-  gap:10px;
-  align-items:center;
-  cursor:pointer;
-  background:white;
+.teams-panel summary::-webkit-details-marker {
+  display: none;
 }
 
-.team input{
-  appearance:auto;
-  -webkit-appearance:checkbox;
-  width:19px;
-  height:19px;
-  min-width:19px;
-  margin:0;
-  flex-shrink:0;
-  cursor:pointer;
-  accent-color:#2475c7;
+.teams-panel summary:after {
+  content: "＋";
+  font-size: 22px;
+  color: #2475c7;
 }
 
-.team.vlinfc input{
-  accent-color:#299b58;
+.teams-panel[open] summary:after {
+  content: "−";
 }
 
-.team span{
-  font-size:14px;
-  font-weight:600;
+.teams-panel-content {
+  padding: 0 20px 20px;
 }
 
-.team.vlinfc span{
-  color:#25894e;
+/* COMPTEUR */
+
+#selectionCount {
+  font-size: 13px;
+  color: #64748b;
+  margin: 14px 0;
 }
 
-#selectionCount{
-  font-size:13px;
-  color:#687587;
-  margin:12px 0;
+/* CATEGORIES */
+
+.specialty {
+  border: 1px solid #e0e7ef;
+  border-left: 5px solid var(--category-color, #687587);
+  border-radius: 8px;
+  margin: 10px 0;
+  overflow: hidden;
 }
 
-/* Adresse */
-
-input[type=text]{
-  width:100%;
-  padding:13px;
-  border:1px solid #bbb;
-  border-radius:7px;
-  font-size:16px;
-  margin:8px 0;
+.specialty summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px;
+  color: var(--category-color, #243247);
+  font-weight: bold;
 }
 
-.address-wrapper{
-  position:relative;
+.specialty summary::-webkit-details-marker {
+  display: none;
 }
 
-#suggestions{
-  position:absolute;
-  top:100%;
-  left:0;
-  right:0;
-  z-index:20;
-  background:white;
-  border:1px solid #ccd3dc;
-  border-radius:7px;
-  box-shadow:0 4px 12px #00000015;
-  overflow:hidden;
+.specialty-content {
+  padding: 5px 12px 14px;
 }
 
-.suggestion{
-  display:block;
-  width:100%;
-  text-align:left;
-  background:white;
-  border-radius:0;
-  padding:13px;
-  margin:0;
-  border-bottom:1px solid #eee;
-  font-size:14px;
+.specialty-actions {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
 }
 
-.suggestion:hover{
-  background:#eef3f8;
+.specialty-actions button {
+  font-size: 12px;
 }
 
-[hidden]{
-  display:none !important;
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
 }
 
-/* Résultats */
-
-.result{
-  padding:13px;
-  margin:9px 0;
-  border-radius:7px;
-  background:#f5f6f8;
+.team {
+  min-height: 43px;
+  padding: 10px;
+  border: 1px solid #e0e7ef;
+  border-radius: 7px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  background: white;
 }
 
-.result.blue{
-  border-left:5px solid #2475c7;
+.team input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--category-color, #2475c7);
 }
 
-.result.red{
-  border-left:5px solid #d83b3b;
+.team span {
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.result.green{
-  border-left:5px solid #299b58;
+/* RESULTATS */
+
+.result {
+  padding: 15px 18px;
+  margin: 10px 0;
+  border-radius: 8px;
+  background: #f5f8fb;
+  border-left: 5px solid var(--category-color, #687587);
 }
 
-.rank{
-  font-size:13px;
-  font-weight:bold;
-  color:#17365d;
+.rank {
+  font-weight: bold;
+  color: #17365d;
 }
 
-footer{
-  text-align:center;
-  color:#718096;
-  padding:20px;
-  font-size:12px;
-}
-/* Couleurs dynamiques des catégories */
+/* ADMINISTRATION */
 
-.specialty{
-  border-left:5px solid var(--category-color,#687587);
+#adminPanel {
+  max-width: 1450px;
+  margin: 25px auto;
 }
 
-.specialty summary{
-  color:var(--category-color,#243247);
+/* PIED DE PAGE */
+
+footer {
+  text-align: center;
+  color: #718096;
+  padding: 25px;
+  font-size: 12px;
 }
 
-.team input{
-  accent-color:var(--category-color,#2475c7);
+/* AFFICHAGE PC */
+
+@media (min-width: 1100px) {
+  main {
+    padding: 0 35px;
+  }
 }
 
-.result{
-  border-left:5px solid var(--category-color,#687587);
+/* ADAPTATION DE SECOURS */
+
+@media (max-width: 900px) {
+  .search-layout {
+    grid-template-columns: 1fr;
+  }
 }
-@media(max-width:500px){
-  .card{padding:15px}
-  .teams{grid-template-columns:1fr}
-  .specialty-actions button{flex:1}
-}
+
 </style>
 </head>
 
@@ -326,90 +342,98 @@ footer{
 </header>
 
 <main>
-<!-- 1. SELECTION DES EQUIPES -->
 
-<section class="card">
-  <h2>1. Équipes disponibles</h2>
+  <div class="search-layout">
 
-  <p class="small">
-    Sélectionner les moyens disponibles pour votre recherche.
-  </p>
+    <!-- COLONNE GAUCHE : ADRESSE -->
 
-  <div id="status">
-    Connexion à la base de données...
+    <section class="card">
+      <h2>1. Adresse d'intervention</h2>
+
+      <div class="address-wrapper">
+        <input
+          id="address"
+          type="text"
+          placeholder="Saisir une adresse en Seine-et-Marne..."
+          autocomplete="off"
+          aria-label="Adresse d'intervention"
+          aria-autocomplete="list"
+        >
+
+        <div id="suggestions" hidden></div>
+      </div>
+
+      <p class="small">
+        Sélectionnez une adresse proposée dans le département 77.
+      </p>
+
+      <button
+        class="primary"
+        id="searchButton"
+        onclick="searchTeams()"
+      >
+        Rechercher les moyens
+      </button>
+
+      <button
+        class="secondary"
+        onclick="clearSearch()"
+      >
+        Effacer
+      </button>
+    </section>
+
+    <!-- COLONNE DROITE : ENGINS -->
+
+    <details class="teams-panel">
+
+      <summary>
+        <span>
+          2. Disponibilité des engins
+          <span id="selectionCount">
+            0 moyen sélectionné
+          </span>
+        </span>
+      </summary>
+
+      <div class="teams-panel-content">
+
+        <div id="status">
+          Connexion à la base de données...
+        </div>
+
+        <div class="global-actions">
+          <button class="primary"
+            onclick="setAllTeams(true)">
+            Tout cocher
+          </button>
+
+          <button class="secondary"
+            onclick="setAllTeams(false)">
+            Tout désélectionner
+          </button>
+        </div>
+
+        <div id="teams"></div>
+
+      </div>
+    </details>
+
   </div>
 
-  <div class="global-actions">
-    <button class="primary" onclick="setAllTeams(true)">
-      Tout cocher
-    </button>
+  <!-- RESULTATS SUR TOUTE LA LARGEUR -->
 
-    <button class="secondary" onclick="setAllTeams(false)">
-      Tout désélectionner
-    </button>
-  </div>
+  <section class="card">
 
-  <div id="teams"></div>
+    <h2>3. Moyens classés par temps de trajet</h2>
 
-  <div id="selectionCount">
-    0 moyen sélectionné
-  </div>
-</section>
+    <div id="results">
+      Aucune recherche effectuée.
+    </div>
 
-
-<!-- 2. ADRESSE D'INTERVENTION -->
-
-<section class="card">
-  <h2>2. Adresse d'intervention</h2>
-
-  <div class="address-wrapper">
-
-    <input
-      id="address"
-      type="text"
-      placeholder="Commencez à saisir une adresse..."
-      autocomplete="off"
-      aria-label="Adresse d'intervention"
-      aria-autocomplete="list"
-    >
-
-    <div id="suggestions" hidden></div>
-
-  </div>
-
-  <p class="small">
-    Sélectionnez une adresse proposée ou saisissez directement votre adresse.
-  </p>
-
-  <button
-    class="primary"
-    id="searchButton"
-    onclick="searchTeams()"
-  >
-    Rechercher
-  </button>
-
-  <button
-    class="secondary"
-    onclick="clearSearch()"
-  >
-    Effacer
-  </button>
-</section>
-
-
-<!-- 3. RESULTATS -->
-
-<section class="card">
-  <h2>3. Moyens classés par temps de trajet</h2>
-
-  <div id="results">
-    Aucune recherche effectuée.
-  </div>
-</section>
+  </section>
 
 </main>
-
 
 <!-- PIED DE PAGE -->
 
@@ -796,9 +820,10 @@ String(config.type).trim().toUpperCase()
 
     selectButton.textContent = "Tout cocher";
 
-    selectButton.onclick = () =>
-      setSpecialty(config.type,true);
-
+    selectButton.onclick = (event) => {
+  event.preventDefault();
+  setSpecialty(config.type, true);
+};
 
     // Bouton tout décocher de la spécialité
 
@@ -808,8 +833,10 @@ String(config.type).trim().toUpperCase()
 
     unselectButton.textContent = "Tout décocher";
 
-    unselectButton.onclick = () =>
-      setSpecialty(config.type,false);
+   unselectButton.onclick = (event) => {
+  event.preventDefault();
+  setSpecialty(config.type, false);
+};
 
     actions.append(
       selectButton,
