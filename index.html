@@ -791,10 +791,16 @@ String(config.type).trim().toUpperCase()
 
     if(!group.length)return;
 
-    const details = document.createElement("details");
+  const details = document.createElement("details");
 
-    details.className =
-      "specialty " + config.css;
+details.className =
+  "specialty " + config.css;
+
+// Application de la couleur définie dans Supabase
+details.style.setProperty(
+  "--category-color",
+  config.couleur || "#687587"
+);
 
     // Menus fermés au démarrage.
 
