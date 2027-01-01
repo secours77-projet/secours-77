@@ -127,7 +127,34 @@ button:disabled {
 .address-wrapper {
   position: relative;
 }
+.address-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
+.address-line .address-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.maps-button {
+  background: #e8eef5;
+  color: #173f68;
+  border: 1px solid #ccd6e2;
+  font-weight: 600;
+  white-space: nowrap;
+  height: 48px;
+}
+
+.maps-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.maps-button:not(:disabled):hover {
+  background: #d7e5f3;
+}
 input[type=text] {
   width: 100%;
   padding: 15px;
@@ -360,18 +387,34 @@ footer {
     <section class="card">
       <h2>Adresse d'intervention</h2>
 
-      <div class="address-wrapper">
-        <input
-          id="address"
-          type="text"
-          placeholder="Saisir une adresse en Seine-et-Marne..."
-          autocomplete="off"
-          aria-label="Adresse d'intervention"
-          aria-autocomplete="list"
-        >
+     <div class="address-line">
 
-        <div id="suggestions" hidden></div>
-      </div>
+  <div class="address-wrapper">
+
+    <input
+      id="address"
+      type="text"
+      placeholder="Saisir une adresse en Seine-et-Marne..."
+      autocomplete="off"
+      aria-label="Adresse d'intervention"
+      aria-autocomplete="list"
+    >
+
+    <div id="suggestions" hidden></div>
+
+  </div>
+
+  <button
+    type="button"
+    id="mapsButton"
+    class="maps-button"
+    disabled
+    title="Ouvrir l'adresse dans Google Maps"
+  >
+    <span>📍</span> Maps
+  </button>
+
+</div>
 
       <p class="small">
         Sélectionnez une adresse proposée dans le département 77.
@@ -994,10 +1037,26 @@ const addressInput = document.getElementById("address");
 
 const suggestionsBox =
   document.getElementById("suggestions");
+const mapsButton =
+  document.getElementById("mapsButton");
 
+// Activation uniquement après sélection d'une adresse
+mapsButton.addEventListener("click", () => {
+
+  const address = addressInput.value.trim();
+
+  if (!address || mapsButton.disabled) return;
+
+  const url =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(address);
+
+  window.open(url, "_blank", "noopener,noreferrer");
+
+});
 
 addressInput.addEventListener("input",() => {
-
+mapsButton.disabled = true;
   clearTimeout(addressTimer);
 
   if(addressController){
@@ -1090,12 +1149,13 @@ function displaySuggestions(features){
 
     button.addEventListener("click",() => {
 
-      addressInput.value = feature.properties.label;
+     addressInput.value = feature.properties.label;
 
-      hideSuggestions();
+mapsButton.disabled = false;
 
-      addressInput.focus();
+hideSuggestions();
 
+addressInput.focus();
     });
 
     suggestionsBox.appendChild(button);
@@ -1406,7 +1466,7 @@ function displayResults(data){
 function clearSearch(){
 
   addressInput.value = "";
-
+mapsButton.disabled = true;
   hideSuggestions();
 
   setAllTeams(false);
@@ -2053,148 +2113,6 @@ async function refreshTeamList(){
 // ==========================================
 
 
-async function editTeam(team){
-
-  const content = document.getElementById("adminContent");
-
-  content.innerHTML = `
-    <h3>Modifier un engin</h3>
-
-    <div class="card">
-
-      <label>Nom de l'engin</label>
-      <input id="editTeamNom" type="text">
-
-      <label>Catégorie</label>
-      <select id="editTeamType">
-        <option value="">Chargement...</option>
-      </select>
-
-      <label>Ville</label>
-      <input id="editTeamVille" type="text">
-
-      <label>Adresse</label>
-      <input id="editTeamAdresse" type="text">
-
-      <label>Latitude</label>
-      <input id="editTeamLatitude" type="number" step="any">
-
-      <label>Longitude</label>
-      <input id="editTeamLongitude" type="number" step="any">
-
-      <button class="primary" id="saveTeamButton">
-        Enregistrer les modifications
-      </button>
-
-      <button class="secondary" onclick="showTeamManager()">
-        Annuler
-      </button>
-
-    </div>
-  `;
-
-  const select = document.getElementById("editTeamType");
-
-  const {data,error} = await db
-    .from("categories_engins")
-    .select("nom,code")
-    .eq("actif",true)
-    .order("ordre");
-
-  if(error){
-    alert("Erreur chargement catégories : " + error.message);
-    return;
-  }
-
-  select.innerHTML = "";
-
-  data.forEach(category => {
-
-    const option = document.createElement("option");
-
-    option.value = category.code;
-    option.textContent = category.nom;
-
-    select.appendChild(option);
-
-  });
-
-  document.getElementById("editTeamNom").value = team.nom;
-  document.getElementById("editTeamType").value = team.type;
-  document.getElementById("editTeamVille").value = team.ville;
-  document.getElementById("editTeamAdresse").value = team.adresse || "";
-
-  document.getElementById("editTeamLatitude").value =
-    team.latitude ?? "";
-
-  document.getElementById("editTeamLongitude").value =
-    team.longitude ?? "";
-
-  document.getElementById("saveTeamButton").onclick =
-    async () => {
-
-      const nom = document.getElementById("editTeamNom").value.trim();
-      const type = document.getElementById("editTeamType").value;
-      const ville = document.getElementById("editTeamVille").value.trim();
-      const adresse = document.getElementById("editTeamAdresse").value.trim();
-
-      const latInput = document.getElementById("editTeamLatitude").value;
-      const lonInput = document.getElementById("editTeamLongitude").value;
-
-      const latitude = latInput === "" ? null : Number(latInput);
-      const longitude = lonInput === "" ? null : Number(lonInput);
-
-      if(!nom || !type || !ville || !adresse){
-        alert("Veuillez remplir tous les champs obligatoires.");
-        return;
-      }
-
-      if(
-        (latitude === null) !== (longitude === null) ||
-        (latitude !== null && (
-          !Number.isFinite(latitude) ||
-          !Number.isFinite(longitude) ||
-          latitude < -90 || latitude > 90 ||
-          longitude < -180 || longitude > 180
-        ))
-      ){
-        alert("Coordonnées GPS invalides.");
-        return;
-      }
-
-      const button = document.getElementById("saveTeamButton");
-
-      button.disabled = true;
-      button.textContent = "Enregistrement...";
-
-      const {error} = await db
-        .from("bases")
-        .update({
-          nom,
-          type,
-          ville,
-          adresse,
-          latitude,
-          longitude,
-          adresse_verifiee:false
-        })
-        .eq("id",team.id);
-
-      if(error){
-        alert("Erreur : " + error.message);
-        button.disabled = false;
-        button.textContent = "Enregistrer les modifications";
-        return;
-      }
-
-      alert("Engin modifié avec succès.");
-
-      await loadTeams();
-      await showTeamManager();
-
-    };
-
-}
 
 async function editTeam(team){
 
